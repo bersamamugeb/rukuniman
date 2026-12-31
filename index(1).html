@@ -1,0 +1,2603 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Petualangan Enam Bintang Rukun Iman - MPI Kelas 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue-sky: #2D9CDB; --blue-light: #7CC8F8; --blue-dark: #1B6CA8;
+    --purple: #8E6CEF; --purple-light: #C3B1FA; --purple-dark: #5C3DC4;
+    --gold: #FFC93C; --gold-light: #FFE58F; --gold-dark: #D99B00;
+    --cream: #FFF9EC; --cream-light: #FFFFFF; --cream-dark: #F2E5C6;
+    --night: #1D2B53; --night-light: #334785; --night-dark: #101936;
+    --text-dark: #1F2937; --text-mid: #4B5563; --text-deep: #0F172A;
+    --green: #27AE60; --green-dark: #1E8449;
+    --pink: #FF6B8B; --pink-dark: #C44569;
+    --font-title: 'Fredoka', 'Comic Sans MS', sans-serif;
+    --font-body: 'Nunito', 'Segoe UI', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--night); font-family: var(--font-body); color: var(--text-dark);
+    touch-action: manipulation;
+  }
+  #bg-extend {
+    position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0;
+    background: linear-gradient(180deg, #2D9CDB 0%, #7CC8F8 60%, #FFF9EC 100%);
+    transition: background 0.8s ease;
+  }
+  #stage-wrap {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    z-index: 1; overflow: hidden;
+  }
+  #stage {
+    width: 1600px; height: 900px; position: relative; overflow: hidden;
+    transform-origin: center center;
+    box-shadow: 0 20px 60px rgba(16, 25, 54, 0.35);
+  }
+  canvas#bg-canvas, canvas#fx-canvas, canvas#scene-canvas {
+    position: absolute; top: 0; left: 0; width: 1600px; height: 900px; pointer-events: none;
+  }
+  canvas#bg-canvas { z-index: 1; }
+  canvas#scene-canvas { z-index: 2; pointer-events: auto; }
+  canvas#fx-canvas { z-index: 30; }
+
+  #ui-layer {
+    position: absolute; inset: 0; z-index: 10; pointer-events: none;
+  }
+  #ui-layer > * { pointer-events: auto; }
+
+  /* Bilah Atas */
+  #topbar {
+    position: absolute; top: 16px; left: 24px; right: 24px; height: 64px;
+    display: flex; align-items: center; justify-content: space-between; z-index: 20;
+    pointer-events: none;
+  }
+  #topbar .left, #topbar .right { display: flex; align-items: center; gap: 12px; pointer-events: auto; }
+  .page-pill {
+    background: linear-gradient(180deg, #FFFFFF, #F2E5C6);
+    border: 4px solid var(--blue-dark); border-radius: 30px;
+    padding: 8px 24px; font-family: var(--font-title); font-size: 24px;
+    color: var(--night); box-shadow: 0 5px 0 rgba(27,108,168,0.45);
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  /* Bilah Bawah */
+  #bottombar {
+    position: absolute; bottom: 16px; left: 24px; right: 24px; height: 70px;
+    display: flex; align-items: center; justify-content: space-between; z-index: 20;
+    pointer-events: none;
+  }
+  #bottombar .left, #bottombar .right { display: flex; align-items: center; gap: 14px; pointer-events: auto; }
+
+  /* Tombol Permen / Awan */
+  .btn {
+    font-family: var(--font-title); font-size: 24px; font-weight: 700;
+    color: var(--night); background: linear-gradient(180deg, var(--gold-light) 0%, var(--gold) 100%);
+    border: 4px solid var(--gold-dark); border-radius: 30px;
+    padding: 10px 26px; min-height: 60px; cursor: pointer;
+    box-shadow: 0 7px 0 var(--gold-dark), 0 12px 20px rgba(16,25,54,0.22), inset 0 4px 0 rgba(255,255,255,0.65);
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    transition: transform 0.12s cubic-bezier(0.34,1.56,0.64,1), filter 0.12s, box-shadow 0.12s;
+    position: relative; overflow: hidden; white-space: nowrap;
+  }
+  .btn:hover { transform: translateY(-3px); filter: brightness(1.06); }
+  .btn:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--gold-dark), 0 4px 8px rgba(16,25,54,0.2); }
+  .btn:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+  .btn.btn-sm { min-height: 52px; font-size: 21px; padding: 6px 18px; border-radius: 24px; border-width: 3px; box-shadow: 0 5px 0 var(--gold-dark); }
+  .btn.btn-blue {
+    background: linear-gradient(180deg, var(--blue-light), var(--blue-sky));
+    border-color: var(--blue-dark); color: #fff; text-shadow: 0 2px 0 var(--blue-dark);
+    box-shadow: 0 7px 0 var(--blue-dark), 0 12px 20px rgba(16,25,54,0.22), inset 0 4px 0 rgba(255,255,255,0.45);
+  }
+  .btn.btn-blue:active { box-shadow: 0 2px 0 var(--blue-dark); }
+  .btn.btn-purple {
+    background: linear-gradient(180deg, var(--purple-light), var(--purple));
+    border-color: var(--purple-dark); color: #fff; text-shadow: 0 2px 0 var(--purple-dark);
+    box-shadow: 0 7px 0 var(--purple-dark), 0 12px 20px rgba(16,25,54,0.22), inset 0 4px 0 rgba(255,255,255,0.45);
+  }
+  .btn.btn-purple:active { box-shadow: 0 2px 0 var(--purple-dark); }
+  .btn.btn-cream {
+    background: linear-gradient(180deg, #FFFFFF, var(--cream-dark));
+    border-color: #B9A37C; color: var(--night);
+    box-shadow: 0 6px 0 #B9A37C, 0 10px 16px rgba(16,25,54,0.18), inset 0 3px 0 #fff;
+  }
+  .btn.btn-cream:active { box-shadow: 0 2px 0 #B9A37C; }
+  .btn.btn-green {
+    background: linear-gradient(180deg, #58D68D, var(--green));
+    border-color: var(--green-dark); color: #fff; text-shadow: 0 2px 0 var(--green-dark);
+    box-shadow: 0 7px 0 var(--green-dark), inset 0 4px 0 rgba(255,255,255,0.4);
+  }
+  .btn.btn-pink {
+    background: linear-gradient(180deg, #FF9AA2, var(--pink));
+    border-color: var(--pink-dark); color: #fff; text-shadow: 0 2px 0 var(--pink-dark);
+    box-shadow: 0 7px 0 var(--pink-dark), inset 0 4px 0 rgba(255,255,255,0.4);
+  }
+  .btn.pulse {
+    animation: btnPulse 2s ease-in-out infinite;
+  }
+  @keyframes btnPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+  .btn.pulse::after {
+    content: ''; position: absolute; top: 0; left: -120%; width: 60%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
+    transform: skewX(-25deg); animation: shimmer 3.5s infinite;
+  }
+  @keyframes shimmer { 0%, 60% { left: -120%; } 100% { left: 160%; } }
+
+  /* Judul Papan / Pita */
+  .page-title-banner {
+    position: absolute; top: 90px; left: 50%; transform: translateX(-50%);
+    background: linear-gradient(180deg, var(--blue-light), var(--blue-sky));
+    border: 5px solid var(--blue-dark); border-radius: 36px;
+    padding: 8px 44px; font-family: var(--font-title); font-size: 40px; font-weight: 700;
+    color: #fff; text-shadow: 0 3px 0 var(--blue-dark);
+    box-shadow: 0 8px 0 var(--blue-dark), 0 14px 28px rgba(16,25,54,0.28), inset 0 4px 0 rgba(255,255,255,0.45);
+    z-index: 15; white-space: nowrap;
+    animation: dropBounce 0.6s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes dropBounce {
+    0% { transform: translate(-50%, -60px) scale(0.85); opacity: 0; }
+    100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+  }
+
+  /* Kotak Bicara Karakter */
+  .speech-box {
+    position: absolute; bottom: 96px; left: 320px; right: 48px; height: 128px;
+    background: linear-gradient(180deg, #FFFFFF, var(--cream));
+    border: 5px solid var(--blue-dark); border-radius: 32px;
+    padding: 18px 32px; display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    box-shadow: 0 8px 0 rgba(27,108,168,0.4), 0 16px 32px rgba(16,25,54,0.2);
+    z-index: 15;
+  }
+  .speech-box::before {
+    content: ''; position: absolute; left: -24px; top: 50%; transform: translateY(-50%);
+    border-top: 16px solid transparent; border-bottom: 16px solid transparent;
+    border-right: 24px solid var(--blue-dark);
+  }
+  .speech-box::after {
+    content: ''; position: absolute; left: -17px; top: 50%; transform: translateY(-50%);
+    border-top: 12px solid transparent; border-bottom: 12px solid transparent;
+    border-right: 18px solid #FFFDF6;
+  }
+  .speech-text {
+    font-size: 26px; font-weight: 700; line-height: 1.32; color: var(--text-dark);
+    flex: 1;
+  }
+  .speech-speaker {
+    font-family: var(--font-title); font-size: 20px; color: var(--blue-dark);
+    background: var(--gold-light); border: 3px solid var(--gold-dark);
+    border-radius: 18px; padding: 2px 14px; display: inline-block; margin-bottom: 6px;
+  }
+
+  /* Panel Umum */
+  .panel {
+    background: linear-gradient(180deg, #FFFFFF, var(--cream));
+    border: 5px solid var(--blue-dark); border-radius: 32px;
+    box-shadow: 0 10px 0 rgba(27,108,168,0.35), 0 18px 36px rgba(16,25,54,0.22);
+    padding: 24px 30px; color: var(--text-dark);
+  }
+  .panel-purple { border-color: var(--purple-dark); box-shadow: 0 10px 0 rgba(92,61,196,0.35), 0 18px 36px rgba(16,25,54,0.22); }
+  .panel-gold { border-color: var(--gold-dark); box-shadow: 0 10px 0 rgba(217,155,0,0.35), 0 18px 36px rgba(16,25,54,0.22); }
+
+  /* Titik Kemajuan Slide */
+  .slide-dots {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .slide-dot {
+    width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--blue-dark);
+    background: #E2E8F0; cursor: pointer; transition: transform 0.2s, background 0.2s;
+  }
+  .slide-dot.active { background: var(--gold); transform: scale(1.25); }
+  .slide-dot.done { background: var(--green); }
+
+  /* Modal Dalam Halaman */
+  #modal-overlay {
+    position: absolute; inset: 0; background: rgba(16,25,54,0.65); z-index: 50;
+    display: none; align-items: center; justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  #modal-overlay.show { display: flex; }
+  .modal-box {
+    background: linear-gradient(180deg, #FFFFFF, var(--cream));
+    border: 6px solid var(--blue-dark); border-radius: 36px;
+    padding: 36px 44px; max-width: 720px; width: 90%; text-align: center;
+    box-shadow: 0 14px 0 var(--blue-dark), 0 24px 60px rgba(0,0,0,0.35);
+    animation: dropBounce 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .modal-title { font-family: var(--font-title); font-size: 38px; color: var(--night); margin-bottom: 14px; }
+  .modal-body { font-size: 26px; line-height: 1.4; color: var(--text-dark); margin-bottom: 26px; font-weight: 700; }
+  .modal-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+  /* Toast Ramah */
+  #toast {
+    position: absolute; top: 96px; left: 50%; transform: translateX(-50%) translateY(-20px);
+    background: var(--night); color: #fff; border: 4px solid var(--gold);
+    border-radius: 28px; padding: 12px 28px; font-family: var(--font-title); font-size: 24px;
+    z-index: 60; opacity: 0; pointer-events: none; transition: all 0.3s ease;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.3);
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Tirai Transisi Awan */
+  #curtain {
+    position: absolute; inset: 0; z-index: 45; pointer-events: none;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+  }
+  #curtain.active { pointer-events: auto; }
+  .curtain-cloud {
+    position: absolute; width: 65%; height: 130%; background: var(--cream);
+    border: 8px solid var(--blue-light); border-radius: 50%;
+    transition: transform 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+    box-shadow: 0 0 60px rgba(45,156,219,0.45);
+  }
+  #curtain-left { left: -65%; transform: translateX(0); }
+  #curtain-right { right: -65%; transform: translateX(0); }
+  #curtain.close #curtain-left { transform: translateX(100%); }
+  #curtain.close #curtain-right { transform: translateX(-100%); }
+
+  /* Peringatan Putar HP */
+  #rotate-prompt {
+    position: fixed; inset: 0; background: var(--night); z-index: 9999;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    color: #fff; text-align: center; padding: 32px; gap: 20px;
+  }
+  .phone-icon {
+    width: 72px; height: 120px; border: 6px solid var(--gold); border-radius: 16px;
+    animation: rotatePhone 2s ease-in-out infinite;
+  }
+  @keyframes rotatePhone {
+    0%, 25% { transform: rotate(0deg); }
+    65%, 100% { transform: rotate(-90deg); }
+  }
+  @media (orientation: portrait) and (max-width: 900px) {
+    #rotate-prompt.enabled { display: flex; }
+  }
+
+  /* Utility Overlay Screens */
+  .screen-layer { position: absolute; inset: 0; pointer-events: none; }
+  .screen-layer > * { pointer-events: auto; }
+
+  /* Game VS Controls */
+  .vs-btn {
+    font-family: var(--font-title); font-size: 24px; font-weight: 700;
+    min-height: 68px; border-radius: 22px; border: 4px solid; cursor: pointer;
+    padding: 8px 16px; display: flex; align-items: center; gap: 10px;
+    transition: transform 0.1s; touch-action: none;
+  }
+  .vs-btn:active { transform: scale(0.95); }
+  .vs-btn .key-hint {
+    background: rgba(0,0,0,0.18); border-radius: 10px; padding: 2px 9px;
+    font-size: 18px; min-width: 30px; text-align: center;
+  }
+  .vs-btn.locked { opacity: 0.45; filter: grayscale(0.7); pointer-events: none; }
+
+  /* Input Asesmen */
+  .input-field {
+    font-family: var(--font-body); font-size: 28px; font-weight: 700;
+    padding: 14px 22px; border-radius: 22px; border: 4px solid var(--blue-dark);
+    background: #fff; color: var(--text-dark); width: 100%; outline: none;
+  }
+  .input-field:focus { border-color: var(--gold-dark); box-shadow: 0 0 0 4px var(--gold-light); }
+
+  /* Pilihan Asesmen */
+  .opt-btn {
+    width: 100%; text-align: left; font-family: var(--font-body); font-size: 24px; font-weight: 700;
+    padding: 14px 22px; border-radius: 22px; border: 4px solid var(--blue-light);
+    background: #FFFFFF; color: var(--text-dark); cursor: pointer;
+    display: flex; align-items: center; gap: 14px; transition: all 0.15s;
+    box-shadow: 0 5px 0 rgba(45,156,219,0.25);
+  }
+  .opt-btn:hover { border-color: var(--blue-sky); transform: translateY(-2px); }
+  .opt-btn.selected {
+    background: linear-gradient(180deg, var(--gold-light), var(--gold));
+    border-color: var(--gold-dark); color: var(--night);
+    box-shadow: 0 5px 0 var(--gold-dark);
+  }
+  .opt-badge {
+    width: 42px; height: 42px; border-radius: 50%; background: var(--blue-sky);
+    color: #fff; font-family: var(--font-title); font-size: 22px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .opt-btn.selected .opt-badge { background: var(--night); color: var(--gold); }
+
+  .bs-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    background: #fff; border: 3px solid var(--blue-light); border-radius: 20px;
+    padding: 12px 18px;
+  }
+  .bs-text { font-size: 22px; font-weight: 700; flex: 1; }
+  .bs-btns { display: flex; gap: 10px; }
+  .bs-btn {
+    font-family: var(--font-title); font-size: 20px; padding: 8px 20px;
+    border-radius: 16px; border: 3px solid #CBD5E1; background: #F8FAFC;
+    cursor: pointer; font-weight: 700; min-width: 96px;
+  }
+  .bs-btn.active-b { background: var(--green); border-color: var(--green-dark); color: #fff; }
+  .bs-btn.active-s { background: var(--pink); border-color: var(--pink-dark); color: #fff; }
+
+  .data-table { width: 100%; border-collapse: collapse; margin: 10px 0; border-radius: 16px; overflow: hidden; }
+  .data-table th { background: var(--blue-sky); color: #fff; font-family: var(--font-title); font-size: 21px; padding: 8px 14px; }
+  .data-table td { background: #FFFDF6; border: 2px solid var(--blue-light); font-size: 21px; font-weight: 700; padding: 8px 14px; text-align: center; }
+
+  /* Hide scrollbars globally */
+  ::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+<div id="bg-extend"></div>
+<div id="rotate-prompt" class="enabled">
+  <div class="phone-icon"></div>
+  <h2 style="font-family:var(--font-title);font-size:30px;color:var(--gold);">Putar HP ke Posisi Mendatar</h2>
+  <p style="font-size:18px;max-width:300px;line-height:1.4;">Agar Petualangan Enam Bintang Rukun Iman terlihat besar, jelas, dan seru dimainkan!</p>
+  <button class="btn" onclick="document.getElementById('rotate-prompt').classList.remove('enabled')">Lanjut saja</button>
+</div>
+
+<div id="stage-wrap">
+  <div id="stage">
+    <canvas id="bg-canvas" width="1600" height="900"></canvas>
+    <canvas id="scene-canvas" width="1600" height="900"></canvas>
+    <div id="ui-layer">
+      <div id="topbar" style="display:none;">
+        <div class="left">
+          <button class="btn btn-cream btn-sm" id="btn-menu" title="Kembali ke Menu">Menu</button>
+          <div class="page-pill" id="page-name-pill">Halaman</div>
+        </div>
+        <div class="right">
+          <button class="btn btn-blue btn-sm" id="btn-tts" title="Bacakan Teks">Bacakan</button>
+          <button class="btn btn-purple btn-sm" id="btn-music" title="Musik Latar">Musik: On</button>
+          <button class="btn btn-purple btn-sm" id="btn-sfx" title="Efek Suara">Efek: On</button>
+          <button class="btn btn-sm" id="btn-fs" title="Layar Penuh">Layar Penuh</button>
+        </div>
+      </div>
+      <div id="screen-content" class="screen-layer"></div>
+      <div id="bottombar" style="display:none;">
+        <div class="left" id="bottom-left"></div>
+        <div class="right" id="bottom-right"></div>
+      </div>
+    </div>
+    <canvas id="fx-canvas" width="1600" height="900"></canvas>
+    <div id="curtain">
+      <div class="curtain-cloud" id="curtain-left"></div>
+      <div class="curtain-cloud" id="curtain-right"></div>
+    </div>
+    <div id="toast"></div>
+    <div id="modal-overlay">
+      <div class="modal-box">
+        <div class="modal-title" id="modal-title">Konfirmasi</div>
+        <div class="modal-body" id="modal-body">Pesan</div>
+        <div class="modal-actions" id="modal-actions"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// TAHAP 1: DATA LENGKAP STORYBOARD (MUDAH DIUBAH GURU)
+// ============================================================================
+const MPI_DATA = {
+  meta: {
+    judul: "Petualangan Enam Bintang Rukun Iman",
+    subjudul: "Mengenal 6 Rukun Iman secara berurutan dan penerapannya sehari-hari",
+    mapel: "PAI & BP / Fase A / Kelas 1",
+    sekolah: "SD MUHAMMADIYAH GKB",
+    penyusun: "Mas Fah",
+    dunia: "Kerajaan Awan (Negeri Enam Bintang)"
+  },
+  lumaKalimat: {
+    sapa: "Halo, sahabat kecil! Aku Luma. Ayo kita nyalakan Enam Bintang Iman!",
+    petunjuk: "Sentuh bintang yang berkilau untuk melihat kejutan di dalamnya!",
+    puji: "Hebat sekali! Kamu pintar dan teliti!",
+    semangat: "Tidak apa-apa, coba kita lihat lagi pelan-pelan, ya!",
+    rayakan: "Hore! Enam Bintang Iman menyala terang! Kamu luar biasa!"
+  },
+  cp: "Peserta didik mengenal enam rukun iman dengan benar sebagai dasar keyakinan umat Islam dalam kehidupan sehari-hari.",
+  tp: [
+    { kode: "TP 1", teks: "Peserta didik mampu menyebutkan enam rukun iman secara berurutan dengan benar.", ramah: "Aku bisa menyebutkan enam rukun iman berurutan.", pakai: "Slide 2, 3, 9; Game 2 & 3; Soal Asesmen 1, 2, 7, 10" },
+    { kode: "TP 2", teks: "Peserta didik mampu mengenali makna sederhana setiap rukun iman (Allah, Malaikat, Kitab, Rasul, Hari Akhir, Qada dan Qadar).", ramah: "Aku bisa mengenali arti enam rukun iman.", pakai: "Slide 3, 4, 5, 6, 7, 8; Game 1 & 4; Soal Asesmen 3, 4, 8, 11" },
+    { kode: "TP 3", teks: "Peserta didik mampu menunjukkan contoh perilaku sederhana yang sesuai dengan rukun iman di rumah atau sekolah.", ramah: "Aku bisa memberi contoh sikap anak beriman.", pakai: "Slide 3, 5, 6, 8, 9; Game 1 & 4; Soal Asesmen 5, 6, 9, 12" }
+  ],
+  rukunIman: [
+    { no: 1, nama: "Iman kepada Allah", singkat: "Allah", simbol: "matahari", warna: "#FFC93C", ket: "Allah Maha Pencipta" },
+    { no: 2, nama: "Iman kepada Malaikat", singkat: "Malaikat", simbol: "cahaya", warna: "#7CC8F8", ket: "Terbuat dari cahaya" },
+    { no: 3, nama: "Iman kepada Kitab Allah", singkat: "Kitab", simbol: "kitab", warna: "#26A69A", ket: "Al-Qur'an petunjuk hidup" },
+    { no: 4, nama: "Iman kepada Rasul Allah", singkat: "Rasul", simbol: "kompas", warna: "#8E6CEF", ket: "Teladan kebaikan" },
+    { no: 5, nama: "Iman kepada Hari Akhir", singkat: "Hari Akhir", simbol: "timbangan", warna: "#FF8C42", ket: "Balasan yang adil" },
+    { no: 6, nama: "Iman kepada Qada & Qadar", singkat: "Qada & Qadar", simbol: "pelangi", warna: "#FF6B8B", ket: "Ketentuan terbaik Allah" }
+  ],
+  materi: [
+    {
+      judul: "Misteri Enam Bintang Iman",
+      teks: "Halo! Enam bintang di Kerajaan Awan sedang padam. Yuk, kita pelajari Rukun Iman supaya semuanya menyala terang!",
+      luma: "Ayo kita nyalakan enam bintang ini!",
+      suasana: "pagi",
+      contoh: "Menyalakan lampu belajar di rumah yang gelap menjadi terang.",
+      aksiHint: "Sentuh setiap lentera redup di langit!",
+      tahapLabel: ["Enam Bintang", "Debu redup", "Luma hadir", "Rukun Iman", "Siap dinyalakan!"]
+    },
+    {
+      judul: "Ada Enam Rukun Iman",
+      teks: "Rukun iman adalah hal yang wajib diyakini umat Islam. Jumlahnya ada enam. Ayo hafalkan urutannya bersama Luma!",
+      luma: "Hitung sama-sama, ada enam!",
+      suasana: "sejuk",
+      contoh: "Menghitung jari 1 sampai 6 bersama ibu di ruang tamu.",
+      aksiHint: "Ketuk batu bernomor secara berurutan dari 1 sampai 6!",
+      tahapLabel: ["Rukun Iman", "Batu 2 & 3", "Batu 4, 5, 6", "Garis Cahaya 1–6", "Semua Berkilau!"]
+    },
+    {
+      judul: "Iman kepada Allah",
+      teks: "Rukun iman pertama adalah iman kepada Allah. Allah Maha Esa dan menciptakan langit, bumi, matahari, serta kita semua.",
+      luma: "Semua ini ciptaan Allah!",
+      suasana: "hangat",
+      contoh: "Mengucapkan syukur saat melihat pelangi di halaman sekolah.",
+      aksiHint: "Geser pengatur matahari ke kanan untuk menerangi alam!",
+      tahapLabel: ["Matahari terbit", "Ciptaan Allah", "Hujan lembut", "Pohon berbuah", "Allah Maha Esa"]
+    },
+    {
+      judul: "Iman kepada Malaikat",
+      teks: "Rukun iman kedua adalah iman kepada malaikat. Malaikat adalah makhluk Allah yang terbuat dari cahaya dan selalu taat.",
+      luma: "Malaikat selalu taat kepada Allah.",
+      suasana: "malam",
+      contoh: "Berkata jujur kepada guru meski tidak ada teman yang melihat.",
+      aksiHint: "Sentuh ketiga bola cahaya untuk melihat sikap kebaikan!",
+      tahapLabel: ["Cahaya turun", "Terbuat dari Cahaya", "Sinar lembut", "Selalu Taat", "Hati bercahaya"]
+    },
+    {
+      judul: "Iman kepada Kitab Allah",
+      teks: "Rukun iman ketiga adalah iman kepada kitab Allah. Kitab suci umat Islam adalah Al-Qur'an sebagai petunjuk hidup kita.",
+      luma: "Al-Qur'an adalah petunjuk baik kita!",
+      suasana: "krem",
+      contoh: "Membaca Iqra atau Al-Qur'an bersama ayah di rumah setelah maghrib.",
+      aksiHint: "Sentuh lentera baca di sebelah kitab agar terbuka penuh!",
+      tahapLabel: ["Kitab tertutup", "Al-Qur'an", "Cahaya memancar", "Petunjuk Hidup", "Jalan kebaikan"]
+    },
+    {
+      judul: "Iman kepada Rasul Allah",
+      teks: "Rukun iman keempat adalah iman kepada rasul Allah. Rasul membawa ajaran kebaikan. Nabi Muhammad adalah teladan kita.",
+      luma: "Ayo tiru akhlak baik Rasul!",
+      suasana: "sejuk",
+      contoh: "Menyapa guru dengan sopan dan mencium tangan orang tua.",
+      aksiHint: "Sentuh tombol putar kompas agar mengarah ke gerbang emas!",
+      tahapLabel: ["Rasul Allah", "Kompas berputar", "Arah lurus", "Teladan Baik", "Jalan bercahaya"]
+    },
+    {
+      judul: "Iman kepada Hari Akhir",
+      teks: "Rukun iman kelima adalah iman kepada hari akhir. Semua perbuatan baik kita akan mendapat balasan yang adil.",
+      luma: "Setiap kebaikan pasti dibalas adil!",
+      suasana: "senja",
+      contoh: "Menolong teman yang menjatuhkan pensil di kelas.",
+      aksiHint: "Sentuh bintang kebaikan untuk memasukkannya ke timbangan kiri!",
+      tahapLabel: ["Hari Akhir", "Bintang turun", "Piringan kiri turun", "Debu memudar", "Balasan Adil"]
+    },
+    {
+      judul: "Iman kepada Qada dan Qadar",
+      teks: "Rukun iman keenam adalah iman kepada qada dan qadar. Semua yang terjadi adalah ketentuan terbaik dari Allah.",
+      luma: "Allah selalu memberi yang terbaik!",
+      suasana: "hujan",
+      contoh: "Tetap sabar saat hujan menunda waktu bermain di luar.",
+      aksiHint: "Ketuk 3 gambar urutan: Awan Hujan -> Bunga Segar -> Pelangi!",
+      tahapLabel: ["Awan hujan", "Ketentuan Terbaik", "Bunga segar", "Sinar matahari", "Sabar & Syukur"]
+    },
+    {
+      judul: "Ayo Nyalakan Enam Bintang!",
+      teks: "Hebat! Sekarang kamu sudah tahu enam rukun iman. Ayo pasangkan semua bintangnya agar Kerajaan Awan kembali terang!",
+      luma: "Hore! Enam bintang menyala terang!",
+      suasana: "malam",
+      contoh: "Berdoa syukur sebelum tidur dengan senyum damai.",
+      aksiHint: "Ketuk simbol lalu ketuk bintang nomor 1 sampai 6 yang tepat!",
+      tahapLabel: ["Simbol melayang", "Dipasangkan", "Cincin pelangi", "Lentera menyala", "6 Rukun Iman"]
+    }
+  ],
+  bankSoalGame: {
+    mudah: [
+      { q: "Ada berapa jumlah rukun iman?", opts: ["Lima", "Enam", "Tujuh", "Empat"], ans: 1 },
+      { q: "Rukun iman pertama adalah iman kepada ...", opts: ["Malaikat", "Rasul", "Allah", "Kitab"], ans: 2 },
+      { q: "Siapa yang menciptakan langit dan bumi?", opts: ["Manusia", "Malaikat", "Allah", "Rasul"], ans: 2 },
+      { q: "Rukun iman kedua adalah iman kepada ...", opts: ["Malaikat", "Kitab", "Qadar", "Allah"], ans: 0 },
+      { q: "Malaikat adalah makhluk yang selalu ...", opts: ["Malas", "Taat", "Marah", "Lupa"], ans: 1 },
+      { q: "Kitab suci umat Islam adalah ...", opts: ["Injil", "Taurat", "Al-Qur'an", "Zabur"], ans: 2 },
+      { q: "Rukun iman ketiga adalah iman kepada ...", opts: ["Rasul", "Kitab", "Malaikat", "Hari Akhir"], ans: 1 },
+      { q: "Rukun iman keempat adalah iman kepada ...", opts: ["Allah", "Kitab", "Rasul", "Qada"], ans: 2 },
+      { q: "Siapa nabi dan rasul terakhir?", opts: ["Musa", "Isa", "Ibrahim", "Muhammad"], ans: 3 },
+      { q: "Rukun iman kelima adalah iman kepada ...", opts: ["Hari Akhir", "Malaikat", "Kitab", "Allah"], ans: 0 }
+    ],
+    sedang: [
+      { q: "Rukun iman keenam adalah iman kepada ...", opts: ["Malaikat", "Qada Qadar", "Kitab", "Rasul"], ans: 1 },
+      { q: "Malaikat diciptakan oleh Allah dari ...", opts: ["Tanah", "Api", "Cahaya", "Air"], ans: 2 },
+      { q: "Al-Qur'an menjadi ... bagi umat Islam.", opts: ["Mainan", "Petunjuk", "Hiasan", "Cerita"], ans: 1 },
+      { q: "Semua perbuatan baik kita akan ...", opts: ["Dibiarkan", "Dilupakan", "Dibalas baik", "Dihapus"], ans: 2 },
+      { q: "Hujan turun dan pelangi muncul karena ...", opts: ["Kebetulan", "Ketentuan Allah", "Angin saja", "Manusia"], ans: 1 },
+      { q: "Anak beriman selalu berkata ...", opts: ["Bohong", "Kasar", "Jujur", "Sombong"], ans: 2 },
+      { q: "Kita meneladani akhlak mulia para ...", opts: ["Rasul", "Musuh", "Penjahat", "Pemalas"], ans: 0 },
+      { q: "Sebelum iman kepada Rasul adalah iman kepada ...", opts: ["Hari Akhir", "Kitab", "Allah", "Qadar"], ans: 1 },
+      { q: "Setelah iman kepada Allah adalah iman kepada ...", opts: ["Rasul", "Kitab", "Malaikat", "Qada"], ans: 2 },
+      { q: "Rukun iman yang terakhir adalah ...", opts: ["Allah", "Hari Akhir", "Qada Qadar", "Kitab"], ans: 2 }
+    ],
+    sulit: [
+      { q: "Rani sabar saat hujan turun. Itu sikap iman kepada ...", opts: ["Kitab", "Qada Qadar", "Malaikat", "Rasul"], ans: 1 },
+      { q: "Jujur meski tidak dilihat orang menunjukkan iman kepada ...", opts: ["Malaikat", "Pelangi", "Angin", "Bulan"], ans: 0 },
+      { q: "Rajin membaca Al-Qur'an adalah wujud iman kepada ...", opts: ["Qadar", "Hari Akhir", "Kitab Allah", "Awan"], ans: 2 },
+      { q: "Urutan rukun iman ke-4 dan ke-5 adalah ...", opts: ["Kitab, Rasul", "Rasul, Hari Akhir", "Allah, Malaikat", "Malaikat, Kitab"], ans: 1 },
+      { q: "Meniru sikap sopan dan penyayang adalah wujud iman kepada ...", opts: ["Rasul Allah", "Malaikat", "Qadar", "Gunung"], ans: 0 },
+      { q: "Bersyukur saat melihat bunga mekar termasuk iman kepada ...", opts: ["Hari Akhir", "Kitab", "Allah", "Rasul"], ans: 2 },
+      { q: "Menolong teman karena yakin balasan adil adalah iman kepada ...", opts: ["Kitab", "Hari Akhir", "Malaikat", "Qadar"], ans: 1 },
+      { q: "Rukun iman manakah yang tepat setelah Kitab Allah?", opts: ["Malaikat", "Allah", "Rasul", "Hari Akhir"], ans: 2 },
+      { q: "Berapa banyak rukun iman setelah iman kepada Malaikat?", opts: ["Tiga", "Empat", "Lima", "Enam"], ans: 1 },
+      { q: "Suka membantu dan berbagi adalah contoh sikap anak ...", opts: ["Pemalas", "Sombong", "Beriman", "Marah"], ans: 2 }
+    ]
+  },
+  asesmen: [
+    {
+      no: 1, jenis: "pg", konteks: "Sosial Budaya", tp: "TP 1",
+      tanya: "Di acara pengajian kampung, anak-anak menyanyikan lagu tentang Rukun Iman yang jumlahnya enam. Setelah menyanyikan 'Iman kepada Allah', urutan rukun iman kedua yang mereka nyanyikan adalah iman kepada ...",
+      opts: ["Malaikat", "Kitab Allah", "Rasul Allah", "Hari Akhir"], ans: 0,
+      bahas: "Urutan rukun iman kedua setelah iman kepada Allah adalah iman kepada malaikat."
+    },
+    {
+      no: 2, jenis: "pg", konteks: "Personal", tp: "TP 1",
+      tanya: "Dina menulis daftar enam rukun iman di buku catatannya: 1. Allah | 2. Malaikat | 3. ... | 4. Rasul | 5. Hari Akhir | 6. Qada dan Qadar. Nomor 3 seharusnya diisi ...",
+      opts: ["Hari Akhir", "Kitab Allah", "Qada dan Qadar", "Malaikat"], ans: 1,
+      bahas: "Setelah iman kepada malaikat, rukun iman ketiga adalah iman kepada kitab Allah."
+    },
+    {
+      no: 3, jenis: "pg", konteks: "Saintifik", tp: "TP 2",
+      tanya: "Bima mengamati matahari terbit di pagi hari sehingga bunga di pot mekar segar. Bima tahu alam semesta tidak muncul sendiri, melainkan ada yang menciptakan. Keyakinan Bima sesuai dengan rukun iman pertama, yaitu iman kepada ...",
+      opts: ["Rasul", "Kitab", "Allah", "Malaikat"], ans: 2,
+      bahas: "Iman kepada Allah membuat kita yakin bahwa Allah Maha Pencipta seluruh alam semesta."
+    },
+    {
+      no: 4, jenis: "pg", konteks: "Sosial Budaya", tp: "TP 2",
+      tanya: "Saat peringatan maulid di sekolah, guru bercerita tentang sifat jujur dan penyayang Nabi Muhammad. Sifat mulia itu diajarkan sebagai teladan bagi kita. Kegiatan ini mengajak kita mengamalkan iman kepada ...",
+      opts: ["Malaikat", "Hari Akhir", "Qada dan Qadar", "Rasul Allah"], ans: 3,
+      bahas: "Iman kepada rasul berarti meneladani sifat jujur dan penyayang para rasul Allah."
+    },
+    {
+      no: 5, jenis: "pg", konteks: "Personal", tp: "TP 3",
+      tanya: "Siti menemukan pensil teman yang jatuh di bawah meja kelas. Meski tidak ada yang melihat, Siti mengembalikan pensil itu kepada pemiliknya. Sikap jujur Siti mencerminkan iman kepada ...",
+      opts: ["Malaikat", "Pelangi", "Hujan", "Matahari"], ans: 0,
+      bahas: "Malaikat selalu taat mencatat perbuatan baik dan buruk kita, sehingga anak beriman selalu jujur."
+    },
+    {
+      no: 6, jenis: "pg", konteks: "Saintifik", tp: "TP 3",
+      tanya: "Perhatikan tabel pengamatan cuaca hari Minggu di rumah Budi. Rencana Budi bermain bola di lapangan batal karena hujan siang itu. Sikap Budi yang menunjukkan iman kepada qada dan qadar adalah ...",
+      tabel: { head: ["Pagi", "Siang", "Sore"], rows: [["Cerah", "Hujan deras", "Pelangi muncul"]] },
+      opts: ["Marah kepada hujan", "Mengajak adik menangis", "Bersabar lalu bermain di dalam rumah", "Mengeluh sepanjang hari"], ans: 2,
+      bahas: "Iman kepada qada dan qadar membuat kita sabar menerima ketentuan terbaik dari Allah."
+    },
+    {
+      no: 7, jenis: "pgk", konteks: "Personal", tp: "TP 1",
+      tanya: "Lani sedang menghafal urutan rukun iman keempat dan kelima menggunakan kartu warna. Pilih dua kartu yang tepat!",
+      opts: ["Iman kepada Rasul", "Iman kepada Malaikat", "Iman kepada Hari Akhir"], ans: [0, 2],
+      bahas: "Urutan rukun iman keempat adalah iman kepada rasul, dan kelima adalah iman kepada hari akhir."
+    },
+    {
+      no: 8, jenis: "pgk", konteks: "Sosial Budaya", tp: "TP 2",
+      tanya: "Di taman baca masjid kampung, warga menyiapkan kegiatan agar anak-anak makin mengenal kitab Allah. Pilih dua kegiatan yang sesuai!",
+      opts: ["Mengajak anak belajar membaca Al-Qur'an", "Menyuruh anak mencoret-coret buku", "Menceritakan isi kebaikan dari Al-Qur'an"], ans: [0, 2],
+      bahas: "Al-Qur'an adalah petunjuk hidup umat Islam yang dipelajari dan diamalkan kebaikannya."
+    },
+    {
+      no: 9, jenis: "pgk", konteks: "Saintifik", tp: "TP 3",
+      tanya: "Perhatikan tabel data kegiatan kelas 1 saat jam istirahat. Pilih dua kegiatan baik yang mendapat balasan adil di hari akhir!",
+      tabel: { head: ["Kegiatan", "Jumlah Murid"], rows: [["Membantu teman memungut buku", "8"], ["Membuang sampah di tempatnya", "10"], ["Mencoret dinding kelas", "2"]] },
+      opts: ["Membantu teman memungut buku", "Mencoret dinding kelas", "Membuang sampah di tempatnya"], ans: [0, 2],
+      bahas: "Iman kepada hari akhir mendorong kita melakukan perbuatan baik karena semuanya akan dibalas adil."
+    },
+    {
+      no: 10, jenis: "bs", konteks: "Personal", tp: "TP 1",
+      tanya: "Rafi menyusun kartu rukun iman di rumah. Tentukan Benar (B) atau Salah (S) untuk setiap pernyataan!",
+      items: [
+        "Rukun iman jumlahnya ada enam.",
+        "Rukun iman pertama adalah iman kepada malaikat.",
+        "Rukun iman keenam adalah iman kepada qada dan qadar."
+      ],
+      ans: [true, false, true],
+      bahas: "Rukun iman berjumlah enam; urutan pertama adalah Allah, dan urutan keenam adalah qada dan qadar."
+    },
+    {
+      no: 11, jenis: "bs", konteks: "Sosial Budaya", tp: "TP 2",
+      tanya: "Warga kampung bergotong royong membersihkan musala dengan ramah dan jujur. Tentukan Benar (B) atau Salah (S)!",
+      items: [
+        "Saling menolong saat gotong royong adalah sikap anak beriman.",
+        "Berbohong kepada teman adalah teladan dari rasul Allah.",
+        "Bersikap jujur menunjukkan iman kepada malaikat dan hari akhir."
+      ],
+      ans: [true, false, true],
+      bahas: "Anak beriman suka menolong dan jujur; para rasul selalu mengajarkan kejujuran, bukan kebohongan."
+    },
+    {
+      no: 12, jenis: "bs", konteks: "Saintifik", tp: "TP 3",
+      tanya: "Taman sekolah tampak subur karena rajin disiram dan terkena sinar matahari. Tentukan Benar (B) atau Salah (S)!",
+      items: [
+        "Pohon dan bunga adalah ciptaan manusia sendiri.",
+        "Merawat tanaman adalah wujud syukur kepada Allah.",
+        "Hujan yang turun tiba-tiba merupakan ketentuan Allah."
+      ],
+      ans: [false, true, true],
+      bahas: "Seluruh alam adalah ciptaan Allah; merawat tanaman adalah bentuk syukur atas ciptaan dan ketentuan-Nya."
+    }
+  ]
+};
+
+// ============================================================================
+// TAHAP 2: STATE GLOBAL & PENYIMPANAN AMAN
+// ============================================================================
+const STATE = {
+  page: "cover",
+  mood: "cover",
+  musicOn: true,
+  sfxOn: true,
+  studentName: "",
+  studentClass: "1A",
+  badges: { panduan: false, cptp: false, materi: false, game: false, asesmen: false, bintang6: false },
+  gameStars: { g1: 0, g2: 0, g3: 0, g4: 0 },
+  materiIdx: 0,
+  panduanIdx: 0,
+  asesmenIdx: 0,
+  asesmenAns: {},
+  asesmenScore: 0,
+  asesmenSubmitted: false,
+  pembahasanIdx: 0,
+  activeGame: null,
+  activeLevel: "mudah",
+  lumaExpr: "senang",
+  lumaTarget: null,
+  lumaWave: true,
+  time: 0,
+  shake: 0,
+  bgDirty: true,
+  celebratedMenu: false
+};
+
+function saveState() {
+  try {
+    localStorage.setItem("mpi_rukun_iman_v1", JSON.stringify({
+      studentName: STATE.studentName,
+      studentClass: STATE.studentClass,
+      badges: STATE.badges,
+      gameStars: STATE.gameStars,
+      asesmenScore: STATE.asesmenScore,
+      asesmenSubmitted: STATE.asesmenSubmitted
+    }));
+  } catch (e) {}
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem("mpi_rukun_iman_v1");
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d.studentName) STATE.studentName = d.studentName;
+    if (d.studentClass) STATE.studentClass = d.studentClass;
+    if (d.badges) STATE.badges = Object.assign(STATE.badges, d.badges);
+    if (d.gameStars) STATE.gameStars = Object.assign(STATE.gameStars, d.gameStars);
+    if (d.asesmenSubmitted) {
+      STATE.asesmenScore = d.asesmenScore || 0;
+      STATE.asesmenSubmitted = true;
+    }
+  } catch (e) {}
+}
+loadState();
+
+// ============================================================================
+// TAHAP 3: WEB AUDIO API (MUSIK & 12+ EFEK SUARA)
+// ============================================================================
+const AUDIO = {
+  ctx: null,
+  bgmTimer: null,
+  bgmMode: "belajar",
+  bgmStep: 0,
+  init() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
+  },
+  tone(freq, dur, type = "sine", vol = 0.12, delay = 0) {
+    if (!this.ctx || !STATE.sfxOn) return;
+    const t = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(g); g.connect(this.ctx.destination);
+    osc.start(t); osc.stop(t + dur + 0.02);
+  },
+  play(name) {
+    if (!STATE.sfxOn) return;
+    this.init();
+    if (!this.ctx) return;
+    if (name === "click") { this.tone(520, 0.08, "sine", 0.1); this.tone(780, 0.09, "triangle", 0.08, 0.04); }
+    else if (name === "page") { this.tone(360, 0.14, "triangle", 0.09); this.tone(540, 0.18, "sine", 0.08, 0.06); }
+    else if (name === "label") { this.tone(660, 0.12, "sine", 0.09); }
+    else if (name === "drag") { this.tone(420, 0.06, "sine", 0.06); }
+    else if (name === "snap") { this.tone(587, 0.1, "triangle", 0.12); this.tone(880, 0.18, "sine", 0.12, 0.06); }
+    else if (name === "correct") { this.tone(523, 0.1, "triangle", 0.14); this.tone(659, 0.1, "triangle", 0.14, 0.08); this.tone(784, 0.22, "sine", 0.15, 0.16); }
+    else if (name === "wrong") { this.tone(240, 0.16, "sine", 0.14); this.tone(185, 0.22, "triangle", 0.12, 0.09); }
+    else if (name === "bonus") { [523,659,784,1046].forEach((f,i)=>this.tone(f,0.16,"triangle",0.14,i*0.06)); }
+    else if (name === "countdown") { this.tone(440, 0.12, "triangle", 0.14); }
+    else if (name === "go") { this.tone(880, 0.28, "triangle", 0.16); }
+    else if (name === "tick") { this.tone(800, 0.04, "sine", 0.06); }
+    else if (name === "win" || name === "cert") {
+      [523,659,784,659,784,1046].forEach((f,i)=>this.tone(f,0.22,"triangle",0.14,i*0.11));
+    }
+    else if (name === "hover") { this.tone(740, 0.05, "sine", 0.04); }
+    else if (name === "star") { this.tone(988, 0.15, "sine", 0.1); this.tone(1318, 0.25, "sine", 0.08, 0.06); }
+  },
+  startBGM(mode) {
+    this.bgmMode = mode || "belajar";
+    this.stopBGM();
+    if (!STATE.musicOn) return;
+    this.init();
+    const melodies = {
+      belajar: [523, 587, 659, 523, 784, 659, 587, 523, 440, 523, 587, 659, 523, 440, 392, 523],
+      game:    [523, 659, 784, 659, 880, 784, 659, 587, 523, 659, 784, 1046, 880, 784, 659, 523],
+      asesmen: [392, 440, 494, 523, 440, 392, 330, 392, 440, 523, 494, 440, 392, 330, 294, 392]
+    };
+    const tempos = { belajar: 520, game: 340, asesmen: 680 };
+    const mel = melodies[this.bgmMode] || melodies.belajar;
+    const ms = tempos[this.bgmMode] || 520;
+    this.bgmTimer = setInterval(() => {
+      if (!STATE.musicOn || !this.ctx || document.hidden) return;
+      const f = mel[this.bgmStep % mel.length];
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = this.bgmMode === "game" ? "triangle" : "sine";
+      osc.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.exponentialRampToValueAtTime(0.032, t + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.001, t + ms / 1000 * 0.85);
+      osc.connect(g); g.connect(this.ctx.destination);
+      osc.start(t); osc.stop(t + ms / 1000);
+      if (this.bgmStep % 2 === 0) {
+        const b = this.ctx.createOscillator();
+        const bg = this.ctx.createGain();
+        b.type = "sine";
+        b.frequency.setValueAtTime(f / 2, t);
+        bg.gain.setValueAtTime(0.001, t);
+        bg.gain.exponentialRampToValueAtTime(0.02, t + 0.02);
+        bg.gain.exponentialRampToValueAtTime(0.001, t + ms / 1000);
+        b.connect(bg); bg.connect(this.ctx.destination);
+        b.start(t); b.stop(t + ms / 1000);
+      }
+      this.bgmStep++;
+    }, ms);
+  },
+  stopBGM() {
+    if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; }
+  }
+};
+
+// ============================================================================
+// PARTIKEL ENGINE (MAKS ~260 PARTIKEL)
+// ============================================================================
+const PARTICLES = [];
+const FLOATING_TEXTS = [];
+function spawnBurst(x, y, type = "star", count = 16, colors = ["#FFC93C","#FFE58F","#7CC8F8","#FFFFFF"]) {
+  if (PARTICLES.length > 260) return;
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 60 + Math.random() * 220;
+    PARTICLES.push({
+      x, y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd - (type === "confetti" ? 140 : 60),
+      size: type === "ring" ? 18 : (6 + Math.random() * 12),
+      life: 0, maxLife: 0.6 + Math.random() * 0.7,
+      color: colors[i % colors.length],
+      type, rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 6
+    });
+  }
+}
+function spawnFloatText(x, y, text, color = "#FFC93C") {
+  FLOATING_TEXTS.push({ x, y, text, color, life: 0, maxLife: 1.1 });
+}
+function updateAndDrawFX(ctx, dt) {
+  ctx.clearRect(0, 0, 1600, 900);
+  for (let i = PARTICLES.length - 1; i >= 0; i--) {
+    const p = PARTICLES[i];
+    p.life += dt;
+    if (p.life >= p.maxLife) { PARTICLES.splice(i, 1); continue; }
+    const a = 1 - p.life / p.maxLife;
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.type === "confetti" || p.type === "star") p.vy += 260 * dt;
+    p.rot += p.vrot * dt;
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    if (p.type === "star") {
+      drawStarPath(ctx, 0, 0, 5, p.size, p.size * 0.45);
+      ctx.fillStyle = p.color; ctx.fill();
+    } else if (p.type === "confetti") {
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size/2, -p.size/3, p.size, p.size*0.65);
+    } else if (p.type === "ring") {
+      ctx.strokeStyle = p.color; ctx.lineWidth = 6 * a;
+      ctx.beginPath(); ctx.arc(0, 0, p.size + p.life * 90, 0, Math.PI * 2); ctx.stroke();
+    } else {
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(0, 0, p.size * a, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+  for (let i = FLOATING_TEXTS.length - 1; i >= 0; i--) {
+    const ft = FLOATING_TEXTS[i];
+    ft.life += dt;
+    if (ft.life >= ft.maxLife) { FLOATING_TEXTS.splice(i, 1); continue; }
+    const a = 1 - ft.life / ft.maxLife;
+    ft.y -= 70 * dt;
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.font = "700 36px Fredoka, sans-serif";
+    ctx.textAlign = "center";
+    ctx.lineWidth = 6; ctx.strokeStyle = "#1D2B53";
+    ctx.strokeText(ft.text, ft.x, ft.y);
+    ctx.fillStyle = ft.color;
+    ctx.fillText(ft.text, ft.x, ft.y);
+    ctx.restore();
+  }
+}
+
+// ============================================================================
+// TAHAP 4: HELPER GAMBAR 5 LAPISAN & KARAKTER LUMA / KIKI
+// ============================================================================
+function drawStarPath(ctx, cx, cy, spikes, outerR, innerR) {
+  let rot = Math.PI / 2 * 3, x = cx, y = cy, step = Math.PI / spikes;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - outerR);
+  for (let i = 0; i < spikes; i++) {
+    x = cx + Math.cos(rot) * outerR; y = cy + Math.sin(rot) * outerR; ctx.lineTo(x, y); rot += step;
+    x = cx + Math.cos(rot) * innerR; y = cy + Math.sin(rot) * innerR; ctx.lineTo(x, y); rot += step;
+  }
+  ctx.lineTo(cx, cy - outerR); ctx.closePath();
+}
+
+function drawCloudShape(ctx, x, y, w, h, fillTop, fillBot, strokeColor) {
+  ctx.save();
+  // 1. Bayangan lembut ungu tua transparan
+  ctx.fillStyle = "rgba(92,61,196,0.18)";
+  ctx.beginPath(); ctx.ellipse(x, y + h * 0.42, w * 0.48, h * 0.16, 0, 0, Math.PI * 2); ctx.fill();
+  // 2. Badan awan
+  const g = ctx.createLinearGradient(x, y - h*0.5, x, y + h*0.4);
+  g.addColorStop(0, fillTop); g.addColorStop(1, fillBot);
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(x - w*0.28, y + h*0.05, h*0.32, 0, Math.PI*2);
+  ctx.arc(x + w*0.28, y + h*0.05, h*0.32, 0, Math.PI*2);
+  ctx.arc(x - w*0.12, y - h*0.14, h*0.38, 0, Math.PI*2);
+  ctx.arc(x + w*0.14, y - h*0.10, h*0.34, 0, Math.PI*2);
+  ctx.arc(x, y + h*0.12, h*0.30, 0, Math.PI*2);
+  ctx.fill();
+  if (strokeColor) {
+    ctx.strokeStyle = strokeColor; ctx.lineWidth = 4; ctx.stroke();
+  }
+  // 5. Sorotan putih kiri atas
+  ctx.fillStyle = "rgba(255,255,255,0.55)";
+  ctx.beginPath(); ctx.ellipse(x - w*0.14, y - h*0.25, w*0.14, h*0.09, -0.2, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+function drawLantern(ctx, x, y, scale = 1, lit = true, glowColor = "#FFC93C", angle = 0) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.scale(scale, scale);
+  // Tali
+  ctx.strokeStyle = "#1D2B53"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(0, -56); ctx.lineTo(0, -32); ctx.stroke();
+  if (lit) {
+    const rg = ctx.createRadialGradient(0, 6, 4, 0, 6, 70);
+    rg.addColorStop(0, "rgba(255,229,143,0.75)");
+    rg.addColorStop(1, "rgba(255,201,60,0)");
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(0, 6, 70, 0, Math.PI*2); ctx.fill();
+  }
+  // Badan lentera
+  ctx.fillStyle = lit ? glowColor : "#94A3B8";
+  ctx.strokeStyle = lit ? "#B45309" : "#475569";
+  ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.roundRect(-24, -22, 48, 56, 18); ctx.fill(); ctx.stroke();
+  // Tutup atas & bawah
+  ctx.fillStyle = "#1D2B53";
+  ctx.beginPath(); ctx.roundRect(-18, -32, 36, 14, 6); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(-16, 32, 32, 10, 5); ctx.fill();
+  // Bintang kecil di dalam
+  drawStarPath(ctx, 0, 6, 5, 13, 6);
+  ctx.fillStyle = lit ? "#FFFFFF" : "#CBD5E1"; ctx.fill();
+  // Sorotan
+  ctx.fillStyle = "rgba(255,255,255,0.45)";
+  ctx.beginPath(); ctx.ellipse(-10, -6, 6, 14, 0.2, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+// Karakter Luma (Burung hantu awan putih-biru) & Kiki (Burung hantu ungu untuk VS)
+function drawOwlCharacter(ctx, x, y, scale = 1, expr = "senang", variant = "luma", t = 0) {
+  const isKiki = variant === "kiki";
+  const wingMain = isKiki ? "#8E6CEF" : "#2D9CDB";
+  const wingDark = isKiki ? "#5C3DC4" : "#1B6CA8";
+  const capColor = isKiki ? "#5C3DC4" : "#1D2B53";
+  const scarfColor = isKiki ? "#FF8C42" : "#26A69A";
+
+  const breathe = Math.sin(t * 2.8) * 5;
+  const sway = Math.sin(t * 1.6) * 0.035;
+  const blink = (t % 3.6) > 3.42;
+  const bounceY = (expr === "menang" || expr === "kaget") ? -Math.abs(Math.sin(t * 7)) * 18 : 0;
+
+  ctx.save();
+  ctx.translate(x, y + breathe + bounceY);
+  ctx.scale(scale, scale);
+  ctx.rotate(sway);
+
+  // 1. Bayangan bawah
+  ctx.fillStyle = "rgba(92,61,196,0.25)";
+  ctx.beginPath(); ctx.ellipse(0, 128 - bounceY*0.4, 86, 20, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Kaki mungil
+  ctx.fillStyle = "#FFC93C"; ctx.strokeStyle = "#D99B00"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.ellipse(-28, 114, 22, 12, -0.1, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(28, 114, 22, 12, 0.1, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+
+  // Sayap kiri
+  ctx.save();
+  ctx.translate(-74, 18);
+  const flapL = (expr === "menang" ? -0.9 : Math.sin(t * 3.5) * 0.15 - 0.1);
+  ctx.rotate(flapL);
+  ctx.fillStyle = wingMain; ctx.strokeStyle = wingDark; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.ellipse(-18, 22, 28, 56, 0.35, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.restore();
+
+  // Sayap kanan (memegang lentera mini pada Luma)
+  ctx.save();
+  ctx.translate(74, 18);
+  const flapR = (expr === "menang" ? 0.9 : (expr === "bicara" ? 0.35 : -Math.sin(t * 3.5) * 0.15 + 0.15));
+  ctx.rotate(flapR);
+  ctx.fillStyle = wingMain; ctx.strokeStyle = wingDark; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.ellipse(18, 22, 28, 56, -0.35, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  if (!isKiki) {
+    drawLantern(ctx, 36, 4, 0.42, true, "#FFC93C", -flapR * 0.6);
+  }
+  ctx.restore();
+
+  // 2. Badan gemuk membulat
+  const bg = ctx.createLinearGradient(-70, -100, 70, 120);
+  bg.addColorStop(0, "#FFFFFF"); bg.addColorStop(0.6, "#FFF9EC"); bg.addColorStop(1, isKiki ? "#E9D5FF" : "#D6EDFC");
+  ctx.fillStyle = bg; ctx.strokeStyle = wingDark; ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.ellipse(0, 18, 86, 102, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+
+  // Perut bulu lembut
+  ctx.fillStyle = "rgba(255,255,255,0.75)";
+  ctx.beginPath(); ctx.ellipse(0, 48, 56, 56, 0, 0, Math.PI*2); ctx.fill();
+
+  // 5. Sorotan badan kiri atas
+  ctx.fillStyle = "rgba(255,255,255,0.7)";
+  ctx.beginPath(); ctx.ellipse(-36, -34, 22, 34, 0.4, 0, Math.PI*2); ctx.fill();
+
+  // Syal hijau toska / oranye
+  ctx.fillStyle = scarfColor; ctx.strokeStyle = "#0F172A"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.roundRect(-62, 18, 124, 26, 14); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(18, 34, 26, 42, 10); ctx.fill(); ctx.stroke();
+
+  // Wajah / Mata besar
+  [-30, 30].forEach((ex, i) => {
+    ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = wingDark; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(ex, -28, 28, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    if (blink || expr === "senang") {
+      ctx.strokeStyle = "#3E2723"; ctx.lineWidth = 6; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.arc(ex, -24, 13, Math.PI*1.1, Math.PI*1.9); ctx.stroke();
+    } else if (expr === "menang") {
+      drawStarPath(ctx, ex, -28, 5, 16, 7);
+      ctx.fillStyle = "#FFC93C"; ctx.fill();
+    } else if (expr === "sedih") {
+      ctx.fillStyle = "#3E2723"; ctx.beginPath(); ctx.arc(ex, -22, 11, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "#3E2723"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(ex - 12, -40 + (i===0?-4:4)); ctx.lineTo(ex + 12, -40 + (i===0?4:-4)); ctx.stroke();
+    } else {
+      const lookX = expr === "berpikir" ? -6 : 0;
+      const lookY = expr === "berpikir" ? -6 : 0;
+      const pr = expr === "kaget" ? 15 : 13;
+      ctx.fillStyle = "#3E2723";
+      ctx.beginPath(); ctx.arc(ex + lookX, -28 + lookY, pr, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath(); ctx.arc(ex + lookX - 4, -33 + lookY, 5, 0, Math.PI*2); ctx.fill();
+    }
+  });
+
+  // Pipi merona
+  ctx.fillStyle = "rgba(255,107,139,0.28)";
+  ctx.beginPath(); ctx.ellipse(-52, -4, 14, 9, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(52, -4, 14, 9, 0, 0, Math.PI*2); ctx.fill();
+
+  // Paruh kuning emas
+  ctx.fillStyle = "#FFC93C"; ctx.strokeStyle = "#D99B00"; ctx.lineWidth = 4;
+  ctx.beginPath();
+  if (expr === "kaget") {
+    ctx.ellipse(0, -4, 11, 13, 0, 0, Math.PI*2);
+  } else if (expr === "bicara" && Math.sin(t * 14) > 0) {
+    ctx.moveTo(-14, -10); ctx.lineTo(14, -10); ctx.lineTo(0, 14); ctx.closePath();
+  } else {
+    ctx.moveTo(-14, -10); ctx.lineTo(14, -10); ctx.lineTo(0, 8); ctx.closePath();
+  }
+  ctx.fill(); ctx.stroke();
+
+  // Kopiah kecil sopan
+  ctx.fillStyle = capColor; ctx.strokeStyle = "#0F172A"; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.roundRect(-42, -98, 84, 34, 12); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#FFC93C";
+  ctx.beginPath(); ctx.roundRect(-42, -74, 84, 8, 4); ctx.fill();
+
+  // Gelembung berpikir
+  if (expr === "berpikir") {
+    ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = wingDark; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(82, -88, 18, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = wingDark;
+    ctx.beginPath(); ctx.arc(76, -88, 3, 0, Math.PI*2); ctx.arc(82, -88, 3, 0, Math.PI*2); ctx.arc(88, -88, 3, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+// Gambar Simbol Rukun Iman
+function drawSimbolIman(ctx, x, y, type, r = 38) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (type === "matahari") {
+    ctx.fillStyle = "#FFC93C"; ctx.strokeStyle = "#D99B00"; ctx.lineWidth = 4;
+    for (let i = 0; i < 8; i++) {
+      ctx.save(); ctx.rotate(i * Math.PI / 4);
+      ctx.beginPath(); ctx.roundRect(-5, -r*0.95, 10, r*0.35, 5); ctx.fill(); ctx.restore();
+    }
+    ctx.beginPath(); ctx.arc(0, 0, r*0.52, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  } else if (type === "cahaya") {
+    const rg = ctx.createRadialGradient(0,0,4,0,0,r);
+    rg.addColorStop(0,"#FFFFFF"); rg.addColorStop(0.5,"#7CC8F8"); rg.addColorStop(1,"rgba(124,200,248,0)");
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.fill();
+    drawStarPath(ctx,0,0,4,r*0.65,r*0.2); ctx.fillStyle="#FFF9EC"; ctx.fill();
+  } else if (type === "kitab") {
+    ctx.fillStyle = "#26A69A"; ctx.strokeStyle = "#0F766E"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.roundRect(-r*0.75, -r*0.55, r*1.5, r*1.1, 10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#FFF9EC";
+    ctx.beginPath(); ctx.roundRect(-r*0.62, -r*0.42, r*0.58, r*0.84, 4); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(r*0.04, -r*0.42, r*0.58, r*0.84, 4); ctx.fill();
+  } else if (type === "kompas") {
+    ctx.fillStyle = "#FFF9EC"; ctx.strokeStyle = "#5C3DC4"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(0, 0, r*0.75, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#FF6B8B"; ctx.beginPath(); ctx.moveTo(0,-r*0.55); ctx.lineTo(10,0); ctx.lineTo(-10,0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#2D9CDB"; ctx.beginPath(); ctx.moveTo(0,r*0.55); ctx.lineTo(10,0); ctx.lineTo(-10,0); ctx.closePath(); ctx.fill();
+  } else if (type === "timbangan") {
+    ctx.strokeStyle = "#D99B00"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(0, -r*0.55); ctx.lineTo(0, r*0.65); ctx.moveTo(-r*0.65, -r*0.35); ctx.lineTo(r*0.65, -r*0.35); ctx.stroke();
+    ctx.fillStyle = "#FFC93C";
+    ctx.beginPath(); ctx.arc(-r*0.6, r*0.15, r*0.26, 0, Math.PI); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(r*0.6, r*0.15, r*0.26, 0, Math.PI); ctx.fill(); ctx.stroke();
+  } else if (type === "pelangi") {
+    const cols = ["#FF6B8B","#FFC93C","#27AE60","#2D9CDB"];
+    cols.forEach((c, i) => {
+      ctx.strokeStyle = c; ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.arc(0, r*0.35, r*(0.8 - i*0.16), Math.PI, 0); ctx.stroke();
+    });
+  }
+  ctx.restore();
+}
+
+// ============================================================================
+// LATAR BELAKANG 3 LAPIS & SUASANA
+// ============================================================================
+const BG_STARS = Array.from({length: 36}, () => ({ x: Math.random()*1600, y: Math.random()*520, s: 2 + Math.random()*4, p: Math.random()*6 }));
+const BG_CLOUDS = Array.from({length: 6}, (_, i) => ({ x: i*300, y: 120 + (i%3)*120, w: 180 + (i%2)*80, h: 75, spd: 12 + (i%3)*8 }));
+
+function drawBackground(ctx, mood, t) {
+  let top = "#2D9CDB", mid = "#7CC8F8", bot = "#FFF9EC";
+  let isNight = false;
+  if (mood === "menu") { top = "#334785"; mid = "#8E6CEF"; bot = "#C3B1FA"; }
+  else if (mood === "malam") { top = "#101936"; mid = "#1D2B53"; bot = "#334785"; isNight = true; }
+  else if (mood === "senja") { top = "#5C3DC4"; mid = "#FF8C42"; bot = "#FFE58F"; }
+  else if (mood === "krem") { top = "#FFE58F"; mid = "#FFF9EC"; bot = "#F2E5C6"; }
+  else if (mood === "hujan") { top = "#4B6584"; mid = "#7CC8F8"; bot = "#E2E8F0"; }
+  else if (mood === "hangat") { top = "#2D9CDB"; mid = "#7CC8F8"; bot = "#FFE58F"; }
+  else if (mood === "asesmen") { top = "#2D9CDB"; mid = "#9AD9FA"; bot = "#FFF9EC"; }
+  else if (mood === "game") { top = "#1B6CA8"; mid = "#2D9CDB"; bot = "#8E6CEF"; }
+
+  const g = ctx.createLinearGradient(0, 0, 0, 900);
+  g.addColorStop(0, top); g.addColorStop(0.6, mid); g.addColorStop(1, bot);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 1600, 900);
+
+  // Sync outer page bg
+  document.getElementById("bg-extend").style.background = `linear-gradient(180deg, ${top} 0%, ${mid} 60%, ${bot} 100%)`;
+
+  // Lapis jauh: matahari / bintang / pelangi
+  if (isNight || mood === "menu" || mood === "senja") {
+    BG_STARS.forEach(st => {
+      const a = 0.4 + 0.6 * Math.sin(t * 2.5 + st.p);
+      ctx.fillStyle = `rgba(255,229,143,${a})`;
+      drawStarPath(ctx, st.x, st.y, 4, st.s*1.6, st.s*0.6); ctx.fill();
+    });
+  } else {
+    // Matahari berputar lembut
+    ctx.save(); ctx.translate(180, 150); ctx.rotate(t * 0.12);
+    const sg = ctx.createRadialGradient(0,0,20,0,0,180);
+    sg.addColorStop(0,"rgba(255,229,143,0.95)"); sg.addColorStop(1,"rgba(255,229,143,0)");
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0,0,180,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#FFE58F"; ctx.beginPath(); ctx.arc(0,0,64,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+    // Pelangi pastel tipis
+    if (mood === "cover" || mood === "sejuk" || mood === "hujan") {
+      ctx.save(); ctx.globalAlpha = 0.28;
+      ["#FF6B8B","#FFC93C","#27AE60","#7CC8F8","#C3B1FA"].forEach((c, i) => {
+        ctx.strokeStyle = c; ctx.lineWidth = 22;
+        ctx.beginPath(); ctx.arc(800, 740, 560 - i*22, Math.PI, 0); ctx.stroke();
+      });
+      ctx.restore();
+    }
+  }
+
+  // Lapis tengah: awan bergerak
+  BG_CLOUDS.forEach((c, i) => {
+    const cx = ((c.x + t * c.spd) % 1900) - 150;
+    const colTop = isNight ? "#334785" : "#FFFFFF";
+    const colBot = isNight ? "#1D2B53" : (mood === "menu" ? "#C3B1FA" : "#E0F2FE");
+    drawCloudShape(ctx, cx, c.y, c.w, c.h, colTop, colBot, null);
+  });
+
+  // Lapis depan: hamparan awan pijakan
+  drawCloudShape(ctx, 200, 880, 520, 180, isNight?"#26386D":"#FFFFFF", isNight?"#101936":"#E0F2FE", null);
+  drawCloudShape(ctx, 800, 900, 680, 190, isNight?"#26386D":"#FFFFFF", isNight?"#101936":"#FFF9EC", null);
+  drawCloudShape(ctx, 1400, 880, 520, 180, isNight?"#26386D":"#FFFFFF", isNight?"#101936":"#E0F2FE", null);
+
+  // Vignette lembut
+  const vg = ctx.createRadialGradient(800, 450, 420, 800, 450, 980);
+  vg.addColorStop(0, "rgba(0,0,0,0)");
+  vg.addColorStop(1, "rgba(16,25,54,0.22)");
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, 1600, 900);
+}
+
+// ============================================================================
+// UTILITY UI, MODAL, TOAST, TRANSISI, FULLSCREEN, TTS
+// ============================================================================
+const stageEl = document.getElementById("stage");
+const bgCanvas = document.getElementById("bg-canvas");
+const sceneCanvas = document.getElementById("scene-canvas");
+const fxCanvas = document.getElementById("fx-canvas");
+const bgCtx = bgCanvas.getContext("2d");
+const sceneCtx = sceneCanvas.getContext("2d");
+const fxCtx = fxCanvas.getContext("2d");
+const screenContent = document.getElementById("screen-content");
+
+function resizeStage() {
+  const s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+  stageEl.style.transform = `scale(${s})`;
+}
+window.addEventListener("resize", resizeStage);
+resizeStage();
+
+let toastTimer = null;
+function showToast(msg, ms = 3000) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), ms);
+}
+
+function showModal(title, body, buttons) {
+  document.getElementById("modal-title").textContent = title;
+  document.getElementById("modal-body").textContent = body;
+  const act = document.getElementById("modal-actions");
+  act.innerHTML = "";
+  buttons.forEach(b => {
+    const btn = document.createElement("button");
+    btn.className = "btn " + (b.cls || "");
+    btn.textContent = b.label;
+    btn.onclick = () => {
+      AUDIO.play("click");
+      document.getElementById("modal-overlay").classList.remove("show");
+      if (b.onClick) b.onClick();
+    };
+    act.appendChild(btn);
+  });
+  document.getElementById("modal-overlay").classList.add("show");
+}
+
+function toggleFullscreen() {
+  AUDIO.play("click");
+  if (!document.fullscreenElement) {
+    if (document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().then(() => {
+        document.getElementById("btn-fs").textContent = "Keluar";
+      }).catch(() => {
+        showToast("Buka tautannya langsung di tab baru supaya bisa layar penuh.");
+      });
+    }
+  } else {
+    if (document.exitFullscreen) {
+      document.exitFullscreen().then(() => {
+        document.getElementById("btn-fs").textContent = "Layar Penuh";
+      });
+    }
+  }
+}
+document.addEventListener("fullscreenchange", () => {
+  document.getElementById("btn-fs").textContent = document.fullscreenElement ? "Keluar" : "Layar Penuh";
+});
+
+function speakText(text) {
+  if (!("speechSynthesis" in window)) {
+    showToast("Perangkat belum mendukung fitur Bacakan.");
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "id-ID";
+  u.rate = 0.92;
+  window.speechSynthesis.speak(u);
+}
+
+let activeCleanup = null;
+function goToPage(pageName, extra = {}) {
+  AUDIO.play("page");
+  const curtain = document.getElementById("curtain");
+  curtain.classList.add("active", "close");
+  setTimeout(() => {
+    if (activeCleanup) { activeCleanup(); activeCleanup = null; }
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    STATE.page = pageName;
+    if (extra.materiIdx !== undefined) STATE.materiIdx = extra.materiIdx;
+    if (extra.game !== undefined) STATE.activeGame = extra.game;
+    if (extra.level !== undefined) STATE.activeLevel = extra.level;
+    sceneCtx.clearRect(0, 0, 1600, 900);
+    screenContent.innerHTML = "";
+    renderCurrentPage();
+    setTimeout(() => {
+      curtain.classList.remove("close");
+      setTimeout(() => curtain.classList.remove("active"), 550);
+    }, 80);
+  }, 520);
+}
+
+// Top bar bindings
+document.getElementById("btn-menu").onclick = () => {
+  if (STATE.page === "asesmen" && !STATE.asesmenSubmitted) {
+    showModal("Keluar dari Asesmen?", "Jawabanmu masih tersimpan. Yakin kembali ke Menu?", [
+      { label: "Lanjut Asesmen", cls: "btn-blue" },
+      { label: "Ke Menu", cls: "btn-pink", onClick: () => goToPage("menu") }
+    ]);
+  } else {
+    goToPage("menu");
+  }
+};
+document.getElementById("btn-music").onclick = () => {
+  STATE.musicOn = !STATE.musicOn;
+  document.getElementById("btn-music").textContent = "Musik: " + (STATE.musicOn ? "On" : "Off");
+  if (STATE.musicOn) AUDIO.startBGM(AUDIO.bgmMode); else AUDIO.stopBGM();
+};
+document.getElementById("btn-sfx").onclick = () => {
+  STATE.sfxOn = !STATE.sfxOn;
+  document.getElementById("btn-sfx").textContent = "Efek: " + (STATE.sfxOn ? "On" : "Off");
+  if (STATE.sfxOn) AUDIO.play("click");
+};
+document.getElementById("btn-fs").onclick = toggleFullscreen;
+document.getElementById("btn-tts").onclick = () => {
+  const sp = document.querySelector(".speech-text") || document.querySelector(".page-title-banner");
+  speakText(sp ? sp.textContent : MPI_DATA.meta.judul);
+};
+
+// Keyboard shortcuts for guru
+window.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.key === "f" || e.key === "F") toggleFullscreen();
+  if (STATE.page === "materi") {
+    if (e.key === "ArrowRight" && STATE.materiIdx < 8) goToPage("materi", { materiIdx: STATE.materiIdx + 1 });
+    if (e.key === "ArrowLeft" && STATE.materiIdx > 0) goToPage("materi", { materiIdx: STATE.materiIdx - 1 });
+  }
+});
+
+function setChrome(showTop, pageTitle, showBottom, leftHtml = "", rightHtml = "") {
+  document.getElementById("topbar").style.display = showTop ? "flex" : "none";
+  document.getElementById("page-name-pill").textContent = pageTitle || "";
+  document.getElementById("bottombar").style.display = showBottom ? "flex" : "none";
+  document.getElementById("bottom-left").innerHTML = leftHtml;
+  document.getElementById("bottom-right").innerHTML = rightHtml;
+}
+
+function renderCurrentPage() {
+  switch (STATE.page) {
+    case "cover": renderCover(); break;
+    case "menu": renderMenu(); break;
+    case "panduan": renderPanduan(); break;
+    case "cptp": renderCPTP(); break;
+    case "materi": renderMateri(); break;
+    case "game_select": renderGameSelect(); break;
+    case "game_play": renderGamePlay(); break;
+    case "asesmen_intro": renderAsesmenIntro(); break;
+    case "asesmen": renderAsesmen(); break;
+    case "hasil": renderHasil(); break;
+    case "pembahasan": renderPembahasan(); break;
+    case "sertifikat": renderSertifikat(); break;
+    default: renderCover();
+  }
+}
+
+
+// ============================================================================
+// TAHAP 5: COVER & MENU UTAMA
+// ============================================================================
+function renderCover() {
+  STATE.mood = "cover";
+  STATE.lumaExpr = "senang";
+  AUDIO.startBGM("belajar");
+  setChrome(false, "", false);
+
+  screenContent.innerHTML = `
+    <div style="position:absolute;top:24px;right:24px;display:flex;gap:12px;">
+      <button class="btn btn-purple btn-sm" onclick="document.getElementById('btn-music').click()">Musik</button>
+      <button class="btn btn-purple btn-sm" onclick="document.getElementById('btn-sfx').click()">Efek</button>
+      <button class="btn btn-sm" onclick="toggleFullscreen()">Layar Penuh</button>
+    </div>
+    <div style="position:absolute;top:24px;left:24px;display:flex;gap:12px;">
+      <button class="btn btn-cream btn-sm" id="btn-new-student">Murid Baru</button>
+    </div>
+    <div style="position:absolute;top:85px;left:50%;transform:translateX(-50%);text-align:center;width:1280px;">
+      <div style="display:inline-block;background:linear-gradient(180deg,var(--purple-light),var(--purple));border:4px solid var(--purple-dark);border-radius:30px;padding:6px 26px;font-family:var(--font-title);font-size:24px;color:#fff;margin-bottom:16px;box-shadow:0 6px 0 var(--purple-dark);">
+        PAI & BP • Kelas 1 SD • SD Muhammadiyah GKB
+      </div>
+      <h1 style="font-family:var(--font-title);font-size:78px;line-height:1.08;color:#FFC93C;-webkit-text-stroke:4px #1D2B53;text-shadow:0 10px 0 #1D2B53,0 16px 32px rgba(16,25,54,0.35);">
+        Petualangan Enam Bintang<br>Rukun Iman
+      </h1>
+    </div>
+    <div style="position:absolute;bottom:68px;left:50%;transform:translateX(-50%);text-align:center;">
+      <button class="btn pulse" id="btn-start-cover" style="font-size:40px;padding:18px 68px;min-height:92px;border-radius:46px;border-width:6px;">
+        MULAI
+      </button>
+    </div>
+    <div class="speech-box" style="left:60px;right:auto;width:540px;bottom:60px;height:auto;padding:18px 26px;">
+      <div class="speech-text" style="font-size:23px;">
+        <div class="speech-speaker">Luma</div><br>
+        ${MPI_DATA.lumaKalimat.sapa}
+      </div>
+    </div>
+  `;
+
+  document.getElementById("btn-start-cover").onclick = () => {
+    AUDIO.init();
+    AUDIO.play("correct");
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+    goToPage("menu");
+  };
+  document.getElementById("btn-new-student").onclick = () => {
+    showModal("Murid Baru?", "Hapus nama, lencana bintang, dan nilai murid sebelumnya?", [
+      { label: "Batal", cls: "btn-blue" },
+      { label: "Ya, Hapus", cls: "btn-pink", onClick: () => {
+        STATE.studentName = ""; STATE.studentClass = "1A";
+        STATE.badges = { panduan:false, cptp:false, materi:false, game:false, asesmen:false, bintang6:false };
+        STATE.gameStars = { g1:0, g2:0, g3:0, g4:0 };
+        STATE.asesmenAns = {}; STATE.asesmenSubmitted = false; STATE.asesmenScore = 0;
+        saveState();
+        showToast("Data direset. Siap untuk murid baru!");
+      }}
+    ]);
+  };
+
+  sceneCanvas.onclick = (e) => {
+    const r = sceneCanvas.getBoundingClientRect();
+    const x = (e.clientX - r.left) * (1600 / r.width);
+    const y = (e.clientY - r.top) * (900 / r.height);
+    spawnBurst(x, y, "star", 10);
+    AUDIO.play("star");
+  };
+
+  window.sceneDrawFn = (ctx, t) => {
+    // Enam pulau awan melayang dengan lentera bintang
+    for (let i = 0; i < 6; i++) {
+      const ang = Math.PI * 0.14 + i * (Math.PI * 0.72 / 5);
+      const px = 800 - Math.cos(ang) * 560;
+      const py = 540 - Math.sin(ang) * 185 + Math.sin(t * 1.8 + i) * 12;
+      drawCloudShape(ctx, px, py + 24, 150, 62, "#FFFFFF", "#E0F2FE", "#7CC8F8");
+      drawLantern(ctx, px, py - 24, 0.85, i < 3 || STATE.badges.bintang6, MPI_DATA.rukunIman[i].warna, Math.sin(t*2.2 + i)*0.08);
+    }
+    // Luma besar melambai di kanan bawah
+    drawOwlCharacter(ctx, 1340, 630, 1.35, "senang", "luma", t);
+  };
+  activeCleanup = () => { sceneCanvas.onclick = null; window.sceneDrawFn = null; };
+}
+
+function renderMenu() {
+  STATE.mood = "menu";
+  AUDIO.startBGM("belajar");
+  setChrome(true, "Menu Utama • Kerajaan Awan", true,
+    `<button class="btn btn-cream btn-sm" onclick="goToPage('cover')">Kembali ke Cover</button>`,
+    `<div style="font-family:var(--font-title);font-size:22px;color:#fff;background:var(--night);padding:8px 20px;border-radius:20px;border:3px solid var(--gold);">Pilih pulau untuk mulai belajar!</div>`
+  );
+
+  const badgeOrder = ["panduan", "cptp", "materi", "game", "asesmen", "bintang6"];
+  const doneCount = badgeOrder.filter(k => STATE.badges[k]).length;
+  if (doneCount >= 5 && !STATE.badges.bintang6) {
+    STATE.badges.bintang6 = true; saveState();
+    spawnBurst(800, 320, "confetti", 60);
+    AUDIO.play("win");
+  }
+
+  const nextRec = !STATE.badges.panduan ? "panduan" :
+                  !STATE.badges.cptp ? "cptp" :
+                  !STATE.badges.materi ? "materi" :
+                  !STATE.badges.game ? "game_select" : "asesmen_intro";
+
+  const cards = [
+    { id: "panduan", title: "Peta Bintang", sub: "Panduan", col: "btn-blue", x: 240, y: 260, w: 340, done: STATE.badges.panduan },
+    { id: "cptp", title: "Misi Bintang", sub: "CP / TP", col: "btn-purple", x: 630, y: 230, w: 340, done: STATE.badges.cptp },
+    { id: "materi", title: "Pulau Awan", sub: "9 Slide Materi", col: "btn-blue", x: 1020, y: 260, w: 340, done: STATE.badges.materi },
+    { id: "game_select", title: "Arena Bintang", sub: "4 Game Seru", col: "btn-purple", x: 400, y: 500, w: 380, done: STATE.badges.game },
+    { id: "asesmen_intro", title: "Uji Bintang", sub: "12 Soal & Sertifikat", col: "", x: 820, y: 500, w: 380, done: STATE.badges.asesmen }
+  ];
+
+  let badgesHtml = "";
+  for (let i = 0; i < 6; i++) {
+    const lit = STATE.badges[badgeOrder[i]];
+    badgesHtml += `<div style="width:44px;height:44px;border-radius:50%;border:3px solid ${lit?'#D99B00':'#64748B'};background:${lit?'#FFC93C':'#CBD5E1'};display:flex;align-items:center;justify-content:center;font-family:var(--font-title);font-size:22px;color:${lit?'#1D2B53':'#475569'};box-shadow:${lit?'0 0 14px #FFC93C':'none'};">${i+1}</div>`;
+  }
+
+  screenContent.innerHTML = `
+    <div style="position:absolute;top:92px;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#FFFFFF,#FFF9EC);border:5px solid #D99B00;border-radius:36px;padding:10px 28px;display:flex;align-items:center;gap:16px;box-shadow:0 8px 0 rgba(217,155,0,0.4);">
+      <span style="font-family:var(--font-title);font-size:24px;color:var(--night);">Lencana 6 Bintang:</span>
+      ${badgesHtml}
+    </div>
+    ${cards.map(c => `
+      <button class="btn ${c.col} ${nextRec===c.id?'pulse':''}" onclick="goToPage('${c.id}')"
+        style="position:absolute;left:${c.x}px;top:${c.y}px;width:${c.w}px;height:185px;flex-direction:column;border-radius:42px;border-width:6px;padding:20px;">
+        <div style="font-size:36px;line-height:1.1;">${c.title}</div>
+        <div style="font-size:22px;opacity:0.92;margin-top:8px;">${c.sub}</div>
+        ${c.done ? `<div style="position:absolute;top:14px;right:18px;background:#27AE60;color:#fff;border:3px solid #1E8449;border-radius:16px;padding:2px 12px;font-size:18px;">Selesai ✓</div>` : ''}
+      </button>
+    `).join("")}
+  `;
+
+  window.sceneDrawFn = (ctx, t) => {
+    drawOwlCharacter(ctx, 180, 670, 1.0, STATE.badges.bintang6 ? "menang" : "senang", "luma", t);
+  };
+  activeCleanup = () => { window.sceneDrawFn = null; };
+}
+
+// ============================================================================
+// TAHAP 6: PANDUAN & CP/TP
+// ============================================================================
+function renderPanduan() {
+  STATE.mood = "sejuk";
+  const steps = [
+    { judul: "1. Pilih Pulau Awan", teks: "Pilih menu di pulau awan untuk belajar, bermain, dan mencoba kuis.", demo: "menu" },
+    { judul: "2. Sentuh & Seret Benda", teks: "Sentuh, seret, atau geser benda yang berkilau di layar untuk belajar.", demo: "drag" },
+    { judul: "3. Kumpulkan 6 Bintang", teks: "Kumpulkan enam bintang iman dengan menyelesaikan materi, game, dan asesmen.", demo: "stars" }
+  ];
+  const s = steps[STATE.panduanIdx];
+
+  setChrome(true, "Panduan • Peta Bintang", true,
+    `<button class="btn btn-cream btn-sm" id="p-prev" ${STATE.panduanIdx===0?'disabled style="opacity:.4"':''}>Sebelumnya</button>`,
+    STATE.panduanIdx < 2
+      ? `<button class="btn btn-blue btn-sm" id="p-next">Selanjutnya</button>`
+      : `<button class="btn btn-green btn-sm pulse" id="p-done">Selesai</button>`
+  );
+
+  screenContent.innerHTML = `
+    <div class="page-title-banner">${s.judul}</div>
+    <div class="speech-box">
+      <div class="speech-text">
+        <div class="speech-speaker">Luma • Langkah ${STATE.panduanIdx+1} dari 3</div><br>${s.teks}
+      </div>
+    </div>
+  `;
+
+  const prev = document.getElementById("p-prev");
+  if (prev && STATE.panduanIdx > 0) prev.onclick = () => { STATE.panduanIdx--; AUDIO.play("page"); renderPanduan(); };
+  const next = document.getElementById("p-next");
+  if (next) next.onclick = () => { STATE.panduanIdx++; AUDIO.play("page"); renderPanduan(); };
+  const done = document.getElementById("p-done");
+  if (done) done.onclick = () => { STATE.badges.panduan = true; saveState(); AUDIO.play("bonus"); goToPage("menu"); };
+
+  window.sceneDrawFn = (ctx, t) => {
+    drawOwlCharacter(ctx, 175, 675, 1.05, "bicara", "luma", t);
+    ctx.save();
+    ctx.fillStyle = "rgba(255,255,255,0.88)"; ctx.strokeStyle = "#1B6CA8"; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.roundRect(380, 200, 840, 410, 40); ctx.fill(); ctx.stroke();
+
+    if (s.demo === "menu") {
+      const cols = ["#7CC8F8", "#C3B1FA", "#2D9CDB", "#8E6CEF", "#FFC93C"];
+      const idx = Math.floor(t * 1.4) % 5;
+      for (let i = 0; i < 5; i++) {
+        const px = 480 + i * 160, py = 400 + (i===idx ? -20 : 0);
+        ctx.fillStyle = cols[i]; ctx.strokeStyle = "#1D2B53"; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.roundRect(px-58, py-65, 116, 130, 28); ctx.fill(); ctx.stroke();
+        if (i === idx) {
+          ctx.fillStyle = "#FFC93C"; drawStarPath(ctx, px, py, 5, 34, 15); ctx.fill();
+        }
+      }
+    } else if (s.demo === "drag") {
+      const p = (Math.sin(t * 1.8) + 1) / 2;
+      const sx = 540 + p * 500;
+      drawLantern(ctx, 1060, 405, 1.35, p > 0.85, "#FFC93C", 0);
+      drawStarPath(ctx, sx, 405, 5, 48, 22);
+      ctx.fillStyle = "#FFC93C"; ctx.strokeStyle = "#D99B00"; ctx.lineWidth = 5; ctx.fill(); ctx.stroke();
+    } else {
+      for (let i = 0; i < 6; i++) {
+        const lit = (t % 4) > i * 0.55;
+        const bx = 490 + i * 124;
+        drawStarPath(ctx, bx, 405, 5, 46, 22);
+        ctx.fillStyle = lit ? "#FFC93C" : "#CBD5E1";
+        ctx.strokeStyle = lit ? "#D99B00" : "#64748B";
+        ctx.lineWidth = 5; ctx.fill(); ctx.stroke();
+      }
+    }
+    ctx.restore();
+  };
+  activeCleanup = () => { window.sceneDrawFn = null; };
+}
+
+function renderCPTP() {
+  STATE.mood = "menu";
+  setChrome(true, "CP / TP • Misi Bintang", true,
+    `<button class="btn btn-cream btn-sm" onclick="goToPage('menu')">Menu</button>`,
+    `<button class="btn btn-green btn-sm pulse" id="btn-cptp-done">Selesai & Lanjut Materi</button>`
+  );
+
+  screenContent.innerHTML = `
+    <div class="page-title-banner">Misi Belajar Enam Bintang</div>
+    <div class="panel" style="position:absolute;top:186px;left:310px;right:60px;padding:18px 28px;">
+      <div style="font-family:var(--font-title);font-size:24px;color:var(--purple-dark);margin-bottom:6px;">Capaian Pembelajaran (CP)</div>
+      <div style="font-size:24px;font-weight:700;line-height:1.35;">${MPI_DATA.cp}</div>
+    </div>
+    <div style="position:absolute;top:338px;left:310px;right:60px;display:flex;flex-direction:column;gap:16px;">
+      ${MPI_DATA.tp.map((t, i) => `
+        <div class="panel ${i===1?'panel-purple':i===2?'panel-gold':''}" onclick="AUDIO.play('star');spawnBurst(800,${380+i*120},'star',10)" style="cursor:pointer;padding:14px 26px;display:flex;align-items:center;gap:20px;">
+          <div style="width:74px;height:74px;border-radius:50%;background:${i===0?'#2D9CDB':i===1?'#8E6CEF':'#FFC93C'};color:${i===2?'#1D2B53':'#fff'};font-family:var(--font-title);font-size:26px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:4px solid #1D2B53;">${t.kode}</div>
+          <div style="flex:1;">
+            <div style="font-family:var(--font-title);font-size:26px;color:var(--blue-dark);">"${t.ramah}"</div>
+            <div style="font-size:21px;color:var(--text-mid);font-weight:700;">${t.teks}</div>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+  `;
+  document.getElementById("btn-cptp-done").onclick = () => {
+    STATE.badges.cptp = true; saveState(); AUDIO.play("bonus"); goToPage("materi", { materiIdx: 0 });
+  };
+  window.sceneDrawFn = (ctx, t) => {
+    drawOwlCharacter(ctx, 165, 580, 1.05, "senang", "luma", t);
+  };
+  activeCleanup = () => { window.sceneDrawFn = null; };
+}
+
+
+// ============================================================================
+// TAHAP 7: 9 SLIDE MATERI DENGAN ANIMASI 5 TAHAP & AKSI INTERAKTIF
+// ============================================================================
+function renderMateri() {
+  const idx = STATE.materiIdx;
+  const slide = MPI_DATA.materi[idx];
+  STATE.mood = slide.suasana;
+  AUDIO.startBGM("belajar");
+
+  let stageStep = 0;
+  let paused = false;
+  let stageTimer = 0;
+  let actionCount = 0;
+  let sliderVal = 0.5;
+  let clickedFlags = [false, false, false, false, false, false];
+  let seqDone = [];
+  let selectedSimbol = -1;
+
+  let dotsHtml = `<div class="slide-dots">`;
+  for (let i = 0; i < 9; i++) {
+    dotsHtml += `<div class="slide-dot ${i===idx?'active':(i<idx?'done':'')}" onclick="goToPage('materi',{materiIdx:${i}})" title="Slide ${i+1}"></div>`;
+  }
+  dotsHtml += `</div>`;
+
+  setChrome(true, `Materi • Slide ${idx+1}/9`, true,
+    `<button class="btn btn-cream btn-sm" id="m-prev" ${idx===0?'disabled style="opacity:.4"':''}>Sebelumnya</button>${dotsHtml}`,
+    `<button class="btn btn-purple btn-sm" id="m-pause">Jeda</button>
+     <button class="btn btn-cream btn-sm" id="m-replay">Ulangi</button>
+     ${idx < 8
+       ? `<button class="btn btn-blue btn-sm" id="m-next">Selanjutnya</button>`
+       : `<button class="btn btn-green btn-sm pulse" id="m-done">Selesai</button>`}`
+  );
+
+  let extraControl = "";
+  if (idx === 2) {
+    extraControl = `<div style="position:absolute;top:580px;left:50%;transform:translateX(-50%);background:#fff;border:4px solid var(--gold-dark);border-radius:30px;padding:10px 26px;display:flex;align-items:center;gap:16px;z-index:16;">
+      <span style="font-family:var(--font-title);font-size:22px;color:var(--night);">Matahari:</span>
+      <input type="range" id="sun-slider" min="0" max="100" value="50" style="width:280px;height:14px;cursor:pointer;">
+    </div>`;
+  }
+
+  screenContent.innerHTML = `
+    <div class="page-title-banner">${slide.judul}</div>
+    <div style="position:absolute;top:184px;right:40px;width:230px;background:rgba(255,255,255,0.92);border:4px solid var(--gold-dark);border-radius:26px;padding:12px 16px;text-align:center;box-shadow:0 8px 18px rgba(0,0,0,0.18);">
+      <div style="font-family:var(--font-title);font-size:20px;color:var(--blue-dark);">Di Sekitarmu</div>
+      <div style="font-size:19px;font-weight:700;line-height:1.25;margin-top:4px;">${slide.contoh}</div>
+    </div>
+    <div style="position:absolute;top:184px;left:36px;background:rgba(29,43,83,0.85);color:#FFE58F;border:3px solid #FFC93C;border-radius:22px;padding:8px 18px;font-family:var(--font-title);font-size:21px;" id="m-hint">
+      ${slide.aksiHint}
+    </div>
+    ${extraControl}
+    <div class="speech-box">
+      <div class="speech-text">
+        <div class="speech-speaker">Luma • Slide ${idx+1}</div><br>${slide.teks}
+      </div>
+    </div>
+  `;
+
+  if (idx === 2) {
+    document.getElementById("sun-slider").oninput = (e) => {
+      sliderVal = e.target.value / 100;
+      if (sliderVal > 0.85 && actionCount === 0) {
+        actionCount = 1; AUDIO.play("bonus"); spawnBurst(800, 380, "star", 20);
+        showToast("MasyaAllah, alam jadi terang dan bunga mekar!");
+      }
+    };
+  }
+
+  document.getElementById("m-pause").onclick = () => {
+    paused = !paused;
+    document.getElementById("m-pause").textContent = paused ? "Putar" : "Jeda";
+  };
+  document.getElementById("m-replay").onclick = () => {
+    stageStep = 0; stageTimer = 0; paused = false;
+    document.getElementById("m-pause").textContent = "Jeda";
+    AUDIO.play("page");
+  };
+  const prev = document.getElementById("m-prev");
+  if (prev && idx > 0) prev.onclick = () => goToPage("materi", { materiIdx: idx - 1 });
+  const next = document.getElementById("m-next");
+  if (next) next.onclick = () => goToPage("materi", { materiIdx: idx + 1 });
+  const done = document.getElementById("m-done");
+  if (done) done.onclick = () => {
+    STATE.badges.materi = true; saveState(); AUDIO.play("win");
+    spawnBurst(800, 350, "confetti", 50);
+    goToPage("menu");
+  };
+
+  sceneCanvas.onclick = (e) => {
+    const r = sceneCanvas.getBoundingClientRect();
+    const x = (e.clientX - r.left) * (1600 / r.width);
+    const y = (e.clientY - r.top) * (900 / r.height);
+    if (idx === 0 || idx === 1) {
+      for (let i = 0; i < 6; i++) {
+        const bx = 420 + i * 150, by = idx===0 ? 400 : 410;
+        if (Math.hypot(x - bx, y - by) < 70) {
+          if (idx === 1 && i !== seqDone.length) {
+            AUDIO.play("wrong"); showToast(`Ketuk nomor ${seqDone.length+1} dulu, ya!`); return;
+          }
+          clickedFlags[i] = true;
+          if (idx === 1 && !seqDone.includes(i)) seqDone.push(i);
+          AUDIO.play("correct"); spawnBurst(bx, by, "star", 12);
+          return;
+        }
+      }
+    } else if (idx === 3) {
+      for (let i = 0; i < 3; i++) {
+        const bx = 560 + i * 240, by = 390;
+        if (Math.hypot(x - bx, y - by) < 85) {
+          clickedFlags[i] = true; AUDIO.play("star"); spawnBurst(bx, by, "star", 14);
+        }
+      }
+    } else if (idx === 4) {
+      if (Math.hypot(x - 1020, y - 410) < 90 || Math.hypot(x - 780, y - 410) < 120) {
+        clickedFlags[0] = !clickedFlags[0];
+        AUDIO.play(clickedFlags[0] ? "bonus" : "click");
+        if (clickedFlags[0]) spawnBurst(780, 380, "star", 20);
+      }
+    } else if (idx === 5) {
+      actionCount++; AUDIO.play("snap"); spawnBurst(780, 410, "star", 12);
+    } else if (idx === 6) {
+      actionCount = Math.min(5, actionCount + 1); AUDIO.play("correct"); spawnBurst(620, 420, "star", 14);
+    } else if (idx === 7) {
+      for (let i = 0; i < 3; i++) {
+        const bx = 520 + i * 280, by = 430;
+        if (Math.hypot(x - bx, y - by) < 95 && !clickedFlags[i]) {
+          if (i === seqDone.length) {
+            clickedFlags[i] = true; seqDone.push(i); AUDIO.play("correct"); spawnBurst(bx, by, "star", 14);
+          } else {
+            AUDIO.play("wrong"); showToast("Urutkan dari Awan Hujan -> Bunga Segar -> Pelangi!");
+          }
+        }
+      }
+    } else if (idx === 8) {
+      for (let i = 0; i < 6; i++) {
+        const sx = 420 + i * 150, sy = 530;
+        if (Math.hypot(x - sx, y - sy) < 60 && !clickedFlags[i]) {
+          selectedSimbol = i; AUDIO.play("click"); return;
+        }
+      }
+      for (let i = 0; i < 6; i++) {
+        const tx = 420 + i * 150, ty = 320;
+        if (Math.hypot(x - tx, y - ty) < 65 && selectedSimbol !== -1) {
+          if (selectedSimbol === i) {
+            clickedFlags[i] = true; selectedSimbol = -1;
+            AUDIO.play("bonus"); spawnBurst(tx, ty, "star", 18);
+            if (clickedFlags.every(Boolean)) {
+              STATE.badges.materi = true; saveState(); AUDIO.play("win");
+              spawnBurst(800, 350, "confetti", 60);
+              showToast("Hore! Semua 6 Rukun Iman menyala terang!");
+            }
+          } else {
+            AUDIO.play("wrong"); showToast("Coba pasangkan ke nomor Rukun Iman yang sesuai!");
+          }
+          return;
+        }
+      }
+    }
+  };
+
+  window.sceneDrawFn = (ctx, t) => {
+    if (!paused) {
+      stageTimer += 0.016;
+      if (stageTimer > 2.4 && stageStep < 4) { stageStep++; stageTimer = 0; AUDIO.play("label"); }
+    }
+    drawOwlCharacter(ctx, 165, 675, 1.05, clickedFlags.some(Boolean)||actionCount>0 ? "menang" : "bicara", "luma", t);
+
+    // Label tahap aktif
+    const lbl = slide.tahapLabel[stageStep] || "";
+    ctx.save();
+    ctx.font = "700 26px Fredoka, sans-serif"; ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.strokeStyle = "#1B6CA8"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.roundRect(620, 178, 360, 48, 22); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#1D2B53"; ctx.fillText(lbl, 800, 211);
+    ctx.restore();
+
+    if (idx === 0) {
+      for (let i = 0; i < 6; i++) {
+        const bx = 420 + i * 150, by = 400 + Math.sin(t*2+i)*12;
+        drawLantern(ctx, bx, by, 1.15, clickedFlags[i] || stageStep>=4, MPI_DATA.rukunIman[i].warna, Math.sin(t*2+i)*0.08);
+        ctx.font = "700 24px Fredoka, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#1D2B53";
+        ctx.fillText(i+1, bx, by + 84);
+      }
+    } else if (idx === 1) {
+      if (stageStep >= 3) {
+        ctx.strokeStyle = "#FFC93C"; ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.moveTo(420,410); ctx.lineTo(1170,410); ctx.stroke();
+      }
+      for (let i = 0; i < 6; i++) {
+        const bx = 420 + i * 150, by = 410;
+        const lit = clickedFlags[i];
+        ctx.fillStyle = lit ? "#FFC93C" : "#FFF9EC";
+        ctx.strokeStyle = lit ? "#D99B00" : "#1B6CA8"; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.roundRect(bx-58, by-64, 116, 128, 26); ctx.fill(); ctx.stroke();
+        ctx.font = "700 32px Fredoka, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#1D2B53";
+        ctx.fillText(i+1, bx, by - 16);
+        ctx.font = "700 18px Nunito, sans-serif";
+        ctx.fillText(MPI_DATA.rukunIman[i].singkat, bx, by + 26);
+      }
+    } else if (idx === 2) {
+      // Lingkaran alam ciptaan Allah
+      ctx.save();
+      ctx.beginPath(); ctx.arc(800, 395, 165, 0, Math.PI*2);
+      ctx.fillStyle = sliderVal > 0.4 ? "#7CC8F8" : "#334785";
+      ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = "#FFC93C"; ctx.stroke();
+      ctx.clip();
+      ctx.fillStyle = "#27AE60"; ctx.fillRect(620, 440, 360, 140);
+      drawSimbolIman(ctx, 720, 430 - sliderVal*110, "matahari", 52);
+      ctx.fillStyle = "#1E8449"; ctx.beginPath(); ctx.arc(880, 430, 50 + sliderVal*20, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#8B5A2B"; ctx.fillRect(868, 440, 24, 60);
+      ctx.restore();
+    } else if (idx === 3) {
+      const labels = ["Membantu", "Jujur", "Berbagi"];
+      for (let i = 0; i < 3; i++) {
+        const bx = 560 + i * 240, by = 390 + Math.sin(t*2+i)*12;
+        drawSimbolIman(ctx, bx, by, "cahaya", clickedFlags[i] ? 95 : 70);
+        if (clickedFlags[i] || stageStep >= 3) {
+          ctx.font = "700 24px Fredoka, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#FFE58F";
+          ctx.fillText(labels[i], bx, by + 95);
+        }
+      }
+    } else if (idx === 4) {
+      drawSimbolIman(ctx, 760, 410, "kitab", clickedFlags[0] || stageStep>=2 ? 120 : 95);
+      drawLantern(ctx, 1020, 410, 1.1, clickedFlags[0] || stageStep>=2, "#FFC93C", 0);
+    } else if (idx === 5) {
+      drawSimbolIman(ctx, 780, 410, "kompas", 115);
+      const props = ["Jujur", "Penyayang", "Sopan", "Rajin"];
+      props.forEach((p, i) => {
+        ctx.fillStyle = actionCount > 0 || stageStep >= 3 ? "#FFC93C" : "#FFF9EC";
+        ctx.strokeStyle = "#1B6CA8"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.roundRect(430 + i*200, 540, 160, 48, 20); ctx.fill(); ctx.stroke();
+        ctx.font = "700 22px Fredoka, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#1D2B53";
+        ctx.fillText(p, 510 + i*200, 572);
+      });
+    } else if (idx === 6) {
+      const tilt = Math.min(0.28, (stageStep*0.05) + actionCount*0.05);
+      ctx.save(); ctx.translate(800, 400); ctx.rotate(-tilt);
+      ctx.strokeStyle = "#D99B00"; ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.moveTo(-220, 0); ctx.lineTo(220, 0); ctx.stroke();
+      drawStarPath(ctx, -220, 45, 5, 42 + actionCount*6, 18); ctx.fillStyle = "#FFC93C"; ctx.fill();
+      ctx.fillStyle = "#94A3B8"; ctx.beginPath(); ctx.arc(220, 45, 22, 0, Math.PI*2); ctx.fill();
+      ctx.restore();
+      ctx.font = "700 24px Fredoka, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#FFF9EC";
+      ctx.fillText("Kebaikan", 580, 540); ctx.fillText("Keburukan", 1020, 540);
+    } else if (idx === 7) {
+      const stepsTxt = ["Awan Hujan", "Bunga Segar", "Pelangi"];
+      for (let i = 0; i < 3; i++) {
+        const bx = 520 + i * 280, by = 430;
+        ctx.fillStyle = clickedFlags[i] ? "#FFE58F" : "#FFFFFF";
+        ctx.strokeStyle = clickedFlags[i] ? "#D99B00" : "#1B6CA8"; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.roundRect(bx-95, by-95, 190, 190, 32); ctx.fill(); ctx.stroke();
+        ctx.font = "700 24px Fredoka, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#1D2B53";
+        ctx.fillText(stepsTxt[i], bx, by + 10);
+      }
+    } else if (idx === 8) {
+      for (let i = 0; i < 6; i++) {
+        const tx = 420 + i * 150, ty = 320;
+        ctx.fillStyle = clickedFlags[i] ? "#FFC93C" : "rgba(255,255,255,0.22)";
+        ctx.strokeStyle = "#FFE58F"; ctx.lineWidth = 5;
+        drawStarPath(ctx, tx, ty, 5, 52, 24); ctx.fill(); ctx.stroke();
+        ctx.font = "700 24px Fredoka, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#1D2B53";
+        ctx.fillText(i+1, tx, ty+8);
+        if (!clickedFlags[i]) {
+          const sx = 420 + i * 150, sy = 530;
+          ctx.fillStyle = selectedSimbol===i ? "#FFE58F" : "#FFF9EC";
+          ctx.strokeStyle = selectedSimbol===i ? "#D99B00" : "#1B6CA8"; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.roundRect(sx-54, sy-54, 108, 108, 22); ctx.fill(); ctx.stroke();
+          drawSimbolIman(ctx, sx, sy, MPI_DATA.rukunIman[i].simbol, 34);
+        }
+      }
+    }
+  };
+  activeCleanup = () => { sceneCanvas.onclick = null; window.sceneDrawFn = null; };
+}
+
+
+// ============================================================================
+// TAHAP 9 & 10: PILIH GAME + 4 GAME SERU
+// ============================================================================
+function renderGameSelect() {
+  STATE.mood = "game";
+  AUDIO.startBGM("game");
+  setChrome(true, "Arena Bintang • Pilih Game", true,
+    `<button class="btn btn-cream btn-sm" onclick="goToPage('menu')">Menu</button>`,
+    `<div style="display:flex;gap:10px;align-items:center;">
+      <span style="font-family:var(--font-title);color:#fff;font-size:22px;">Tingkat:</span>
+      <button class="btn btn-sm ${STATE.activeLevel==='mudah'?'':'btn-cream'}" onclick="STATE.activeLevel='mudah';renderGameSelect()">Mudah</button>
+      <button class="btn btn-sm ${STATE.activeLevel==='sedang'?'':'btn-cream'}" onclick="STATE.activeLevel='sedang';renderGameSelect()">Sedang</button>
+      <button class="btn btn-sm ${STATE.activeLevel==='sulit'?'':'btn-cream'}" onclick="STATE.activeLevel='sulit';renderGameSelect()">Sulit</button>
+    </div>`
+  );
+
+  const games = [
+    { id: "g1", grp: "Main Sendiri (1 Pemain)", title: "1. Tangkap Bintang Iman", desc: "Gerakkan Luma menangkap bintang jawaban yang benar!", stars: STATE.gameStars.g1, col: "btn-blue" },
+    { id: "g2", grp: "Main Sendiri (1 Pemain)", title: "2. Susun Urutan Rukun Iman", desc: "Susun 6 batu awan Rukun Iman berurutan 1 sampai 6!", stars: STATE.gameStars.g2, col: "btn-green" },
+    { id: "g3", grp: "Lawan Teman (VS 2 Pemain)", title: "3. Balap Lentera Kembar", desc: "Luma Biru vs Kiki Ungu berlomba menjawab sebelum lentera jatuh!", stars: STATE.gameStars.g3, col: "btn-purple" },
+    { id: "g4", grp: "Lawan Teman (VS 2 Pemain)", title: "4. Rebut Bintang di Peta", desc: "Luma vs Kiki berebut bintang emas di peta kotak 6x5!", stars: STATE.gameStars.g4, col: "" }
+  ];
+
+  screenContent.innerHTML = `
+    <div class="page-title-banner">Arena Bintang • 4 Game Seru</div>
+    <div style="position:absolute;top:185px;left:90px;right:90px;display:grid;grid-template-columns:1fr 1fr;gap:28px;">
+      ${games.map(g => `
+        <div class="panel" style="display:flex;flex-direction:column;gap:12px;padding:24px 28px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="background:var(--night);color:#FFE58F;font-family:var(--font-title);font-size:18px;padding:4px 14px;border-radius:16px;">${g.grp}</span>
+            <span style="font-size:26px;color:#D99B00;">${'★'.repeat(g.stars)}${'☆'.repeat(3-g.stars)}</span>
+          </div>
+          <div style="font-family:var(--font-title);font-size:32px;color:var(--night);">${g.title}</div>
+          <div style="font-size:22px;font-weight:700;color:var(--text-mid);">${g.desc}</div>
+          <button class="btn ${g.col}" onclick="goToPage('game_play',{game:'${g.id}',level:'${STATE.activeLevel}'})">Main Sekarang</button>
+        </div>
+      `).join("")}
+    </div>
+  `;
+  window.sceneDrawFn = null;
+}
+
+function getGameQuestions(level) {
+  const arr = [...MPI_DATA.bankSoalGame[level || "mudah"]];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function renderGamePlay() {
+  STATE.mood = "game";
+  AUDIO.startBGM("game");
+  const g = STATE.activeGame;
+  if (g === "g1") startGame1();
+  else if (g === "g2") startGame2();
+  else if (g === "g3") startGame3VS();
+  else if (g === "g4") startGame4VS();
+}
+
+function finishGame(gameId, score, stars, summaryText) {
+  STATE.gameStars[gameId] = Math.max(STATE.gameStars[gameId] || 0, stars);
+  STATE.badges.game = true;
+  saveState();
+  AUDIO.play(stars >= 2 ? "win" : "correct");
+  spawnBurst(800, 360, "confetti", 60);
+  showModal("Permainan Selesai!", `${summaryText} • Bintang: ${'★'.repeat(stars)}${'☆'.repeat(3-stars)}`, [
+    { label: "Main Lagi", cls: "btn-blue", onClick: () => goToPage("game_play", { game: gameId, level: STATE.activeLevel }) },
+    { label: "Game Lain", cls: "btn-green", onClick: () => goToPage("game_select") }
+  ]);
+}
+
+// GAME 1: TANGKAP BINTANG IMAN (AKSI 1 PEMAIN)
+function startGame1() {
+  const qs = getGameQuestions(STATE.activeLevel);
+  let qIdx = 0, score = 0, lives = 3, streak = 0, timeLeft = 90;
+  let lumaX = 800, falling = [], speed = STATE.activeLevel==="mudah"?115:(STATE.activeLevel==="sedang"?165:220);
+  let over = false, keys = {};
+
+  setChrome(true, "Game 1 • Tangkap Bintang Iman", true,
+    `<button class="btn btn-cream btn-sm" id="g1-exit">Keluar</button>`,
+    `<div style="font-family:var(--font-title);font-size:22px;color:#fff;background:var(--night);padding:8px 18px;border-radius:20px;">Geser Luma / Panah Kiri-Kanan</div>`
+  );
+
+  function spawnWave() {
+    falling = [];
+    const q = qs[qIdx % qs.length];
+    const xs = [320, 640, 960, 1280];
+    q.opts.forEach((opt, i) => {
+      falling.push({ x: xs[i], y: 200 - i*35, text: opt, isCorrect: i === q.ans, color: ["#FFC93C","#7CC8F8","#FF6B8B","#58D68D"][i] });
+    });
+    const el = document.getElementById("g1-q");
+    if (el) el.textContent = q.q;
+  }
+
+  screenContent.innerHTML = `
+    <div style="position:absolute;top:92px;left:50%;transform:translateX(-50%);width:1080px;background:#FFF9EC;border:5px solid #1B6CA8;border-radius:30px;padding:10px 28px;text-align:center;font-family:var(--font-title);font-size:28px;color:#1D2B53;box-shadow:0 6px 0 rgba(27,108,168,0.4);" id="g1-q"></div>
+    <div style="position:absolute;top:96px;right:34px;background:#1D2B53;color:#FFE58F;border:4px solid #FFC93C;border-radius:24px;padding:8px 20px;font-family:var(--font-title);font-size:24px;" id="g1-hud">Skor: 0 | ❤ 3 | 90s</div>
+  `;
+  document.getElementById("g1-exit").onclick = () => goToPage("game_select");
+  spawnWave();
+
+  const onMove = (e) => {
+    const r = sceneCanvas.getBoundingClientRect();
+    lumaX = Math.max(140, Math.min(1460, (e.clientX - r.left) * (1600 / r.width)));
+  };
+  const onKD = (e) => keys[e.key] = true;
+  const onKU = (e) => keys[e.key] = false;
+  sceneCanvas.addEventListener("pointermove", onMove);
+  sceneCanvas.addEventListener("pointerdown", onMove);
+  window.addEventListener("keydown", onKD);
+  window.addEventListener("keyup", onKU);
+
+  const timer = setInterval(() => {
+    if (over) return;
+    timeLeft--;
+    if (timeLeft <= 0) { over = true; finishGame("g1", score, score>=90?3:(score>=60?2:1), `Skor akhir: ${score}`); }
+  }, 1000);
+
+  window.sceneDrawFn = (ctx, t) => {
+    if (over) return;
+    if (keys["ArrowLeft"] || keys["a"] || keys["A"]) lumaX = Math.max(140, lumaX - 14);
+    if (keys["ArrowRight"] || keys["d"] || keys["D"]) lumaX = Math.min(1460, lumaX + 14);
+
+    for (let i = falling.length - 1; i >= 0; i--) {
+      const b = falling[i];
+      b.y += speed * 0.016;
+      drawStarPath(ctx, b.x, b.y, 5, 58, 28);
+      ctx.fillStyle = b.color; ctx.strokeStyle = "#1D2B53"; ctx.lineWidth = 5; ctx.fill(); ctx.stroke();
+      ctx.font = "700 22px Fredoka, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#1D2B53";
+      ctx.fillText(b.text, b.x, b.y + 8);
+
+      if (Math.hypot(b.x - lumaX, b.y - 690) < 95) {
+        if (b.isCorrect) {
+          streak++; const pts = 10 + (streak>=3?5:0); score += pts;
+          AUDIO.play(streak>=3?"bonus":"correct");
+          spawnBurst(b.x, b.y, "star", 18); spawnFloatText(b.x, b.y-20, `+${pts}`);
+        } else {
+          streak = 0; lives--; AUDIO.play("wrong"); spawnFloatText(b.x, b.y-20, "-1 ❤", "#FF6B8B");
+        }
+        qIdx++;
+        if (lives <= 0 || qIdx >= 10) {
+          over = true; finishGame("g1", score, score>=90?3:(score>=60?2:1), `Skor akhir: ${score}`);
+        } else spawnWave();
+        break;
+      }
+    }
+    if (falling.length && falling.every(b => b.y > 880)) { qIdx++; spawnWave(); }
+
+    const hud = document.getElementById("g1-hud");
+    if (hud) hud.textContent = `Skor: ${score} | ❤ ${lives} | ${timeLeft}s`;
+    drawOwlCharacter(ctx, lumaX, 700, 0.92, streak>=3?"menang":"senang", "luma", t);
+  };
+
+  activeCleanup = () => {
+    over = true; clearInterval(timer);
+    sceneCanvas.removeEventListener("pointermove", onMove);
+    sceneCanvas.removeEventListener("pointerdown", onMove);
+    window.removeEventListener("keydown", onKD);
+    window.removeEventListener("keyup", onKU);
+    window.sceneDrawFn = null;
+  };
+}
+
+// GAME 2: SUSUN URUTAN RUKUN IMAN (BERPIKIR 1 PEMAIN)
+function startGame2() {
+  const placed = [];
+  const shuffled = [...MPI_DATA.rukunIman].sort(() => Math.random() - 0.5);
+  let score = 0, startTime = Date.now(), errors = 0;
+
+  setChrome(true, "Game 2 • Susun Urutan Rukun Iman", true,
+    `<button class="btn btn-cream btn-sm" onclick="goToPage('game_select')">Keluar</button>`,
+    `<div style="font-family:var(--font-title);font-size:22px;color:#fff;background:var(--night);padding:8px 18px;border-radius:20px;">Ketuk batu sesuai urutan 1 sampai 6!</div>`
+  );
+
+  function drawUI() {
+    screenContent.innerHTML = `
+      <div class="page-title-banner">Susun Jembatan 6 Rukun Iman</div>
+      <div style="position:absolute;top:210px;left:140px;right:140px;display:flex;justify-content:space-between;gap:18px;">
+        ${[0,1,2,3,4,5].map(i => `
+          <div style="flex:1;height:150px;background:${placed[i]?'#FFC93C':'rgba(255,255,255,0.35)'};border:5px dashed ${placed[i]?'#D99B00':'#FFFFFF'};border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-title);color:#1D2B53;">
+            <div style="font-size:34px;">${i+1}</div>
+            <div style="font-size:20px;">${placed[i]?placed[i].singkat:'Kosong'}</div>
+          </div>
+        `).join("")}
+      </div>
+      <div style="position:absolute;top:450px;left:140px;right:140px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;">
+        ${shuffled.map((r, i) => {
+          const used = placed.some(p => p && p.no === r.no);
+          return `<button class="btn ${used?'btn-cream':'btn-blue'}" ${used?'disabled style="opacity:.3"':''} data-no="${r.no}" style="height:96px;font-size:26px;">${r.nama}</button>`;
+        }).join("")}
+      </div>
+    `;
+    screenContent.querySelectorAll("[data-no]").forEach(btn => {
+      btn.onclick = () => {
+        const no = parseInt(btn.getAttribute("data-no"), 10);
+        const expected = placed.length + 1;
+        if (no === expected) {
+          const item = MPI_DATA.rukunIman.find(x => x.no === no);
+          placed.push(item);
+          score += 15; AUDIO.play("correct");
+          if (placed.length === 6) {
+            const sec = Math.floor((Date.now() - startTime) / 1000);
+            if (errors === 0) score += 15;
+            finishGame("g2", score, sec<60?3:(sec<90?2:1), `Selesai dalam ${sec} detik! Skor: ${score}`);
+          } else drawUI();
+        } else {
+          errors++; AUDIO.play("wrong"); showToast(`Cari Rukun Iman nomor ${expected} dulu, ya!`);
+        }
+      };
+    });
+  }
+  drawUI();
+  window.sceneDrawFn = (ctx, t) => {
+    drawOwlCharacter(ctx, 140, 710, 0.85, "senang", "luma", t);
+  };
+  activeCleanup = () => { window.sceneDrawFn = null; };
+}
+
+// GAME 3: BALAP LENTERA KEMBAR (VS LAYAR TERBELAH ARENA KEMBAR)
+function startGame3VS() {
+  const qs = getGameQuestions(STATE.activeLevel);
+  const p = [
+    { name: "Luma Biru (P1)", score: 0, lives: 3, qi: 0, lock: false, color: "#2D9CDB", dark: "#1B6CA8" },
+    { name: "Kiki Ungu (P2)", score: 0, lives: 3, qi: 1, lock: false, color: "#8E6CEF", dark: "#5C3DC4" }
+  ];
+  let timeLeft = 90, over = false;
+  setChrome(true, "Game 3 • Balap Lentera Kembar (VS)", true,
+    `<button class="btn btn-cream btn-sm" onclick="goToPage('game_select')">Keluar</button>`,
+    `<div style="font-family:var(--font-title);font-size:22px;color:#fff;background:var(--night);padding:8px 18px;border-radius:20px;">P1: tombol 1-4 | P2: tombol 7-0</div>`
+  );
+
+  function renderVS() {
+    if (over) return;
+    screenContent.innerHTML = `
+      <div style="position:absolute;top:92px;left:50%;transform:translateX(-50%);background:#FFC93C;border:4px solid #D99B00;border-radius:26px;padding:6px 26px;font-family:var(--font-title);font-size:30px;color:#1D2B53;z-index:20;">${timeLeft}s</div>
+      <div style="position:absolute;top:150px;left:30px;right:30px;bottom:100px;display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+        ${p.map((pl, pi) => {
+          const q = qs[pl.qi % qs.length];
+          const hints = pi===0 ? ["1","2","3","4"] : ["7","8","9","0"];
+          return `
+            <div class="panel" style="border-color:${pl.dark};display:flex;flex-direction:column;justify-content:space-between;padding:20px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-family:var(--font-title);font-size:26px;color:${pl.dark};">${pl.name}</span>
+                <span style="font-family:var(--font-title);font-size:26px;color:#1D2B53;">Skor: ${pl.score} | ❤ ${pl.lives}</span>
+              </div>
+              <div style="background:#FFF9EC;border:4px solid ${pl.color};border-radius:24px;padding:22px;font-family:var(--font-title);font-size:28px;text-align:center;color:#1D2B53;min-height:130px;display:flex;align-items:center;justify-content:center;">
+                ${q.q}
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                ${q.opts.map((opt, oi) => `
+                  <button class="vs-btn ${pl.lock?'locked':''}" data-pi="${pi}" data-oi="${oi}" style="background:${pl.color};border-color:${pl.dark};color:#fff;">
+                    <span class="key-hint">${hints[oi]}</span><span>${opt}</span>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+    screenContent.querySelectorAll(".vs-btn").forEach(btn => {
+      btn.onpointerdown = (e) => {
+        e.preventDefault();
+        const pi = parseInt(btn.getAttribute("data-pi"), 10);
+        const oi = parseInt(btn.getAttribute("data-oi"), 10);
+        answerVS(pi, oi);
+      };
+    });
+  }
+
+  function answerVS(pi, oi) {
+    const pl = p[pi];
+    if (over || pl.lock) return;
+    const q = qs[pl.qi % qs.length];
+    if (oi === q.ans) {
+      pl.score += 10; AUDIO.play("correct");
+      spawnBurst(pi===0?400:1200, 380, "star", 14);
+      pl.qi += 2;
+    } else {
+      pl.score = Math.max(0, pl.score - 5); pl.lives--; pl.lock = true;
+      AUDIO.play("wrong");
+      setTimeout(() => { pl.lock = false; renderVS(); }, 1200);
+    }
+    if (pl.lives <= 0) { endVS(); return; }
+    renderVS();
+  }
+
+  function endVS() {
+    if (over) return; over = true; clearInterval(timer);
+    const winner = p[0].score > p[1].score ? p[0].name : (p[1].score > p[0].score ? p[1].name : "Seri! Keduanya Hebat");
+    finishGame("g3", Math.max(p[0].score, p[1].score), 3, `Pemenang: ${winner} (${p[0].score} vs ${p[1].score})`);
+  }
+
+  const onKey = (e) => {
+    const m1 = {"1":0,"2":1,"3":2,"4":3}, m2 = {"7":0,"8":1,"9":2,"0":3};
+    if (m1[e.key] !== undefined) answerVS(0, m1[e.key]);
+    if (m2[e.key] !== undefined) answerVS(1, m2[e.key]);
+  };
+  window.addEventListener("keydown", onKey);
+  const timer = setInterval(() => {
+    timeLeft--;
+    if (timeLeft <= 0) endVS(); else {
+      const el = document.querySelector("#screen-content > div");
+      if (el) el.textContent = `${timeLeft}s`;
+    }
+  }, 1000);
+  renderVS();
+  activeCleanup = () => { over = true; clearInterval(timer); window.removeEventListener("keydown", onKey); };
+}
+
+// GAME 4: REBUT BINTANG DI PETA AWAN (VS BEREBUT 6x5)
+function startGame4VS() {
+  const qs = getGameQuestions(STATE.activeLevel);
+  const p = [
+    { name: "Luma Biru", x: 0, y: 0, score: 0, color: "#2D9CDB", dark: "#1B6CA8" },
+    { name: "Kiki Ungu", x: 5, y: 4, score: 0, color: "#8E6CEF", dark: "#5C3DC4" }
+  ];
+  let starPos = { x: 2, y: 2 }, activeQ = null, activePi = -1, timeLeft = 90, over = false, qi = 0;
+
+  setChrome(true, "Game 4 • Rebut Bintang di Peta Awan (VS)", true,
+    `<button class="btn btn-cream btn-sm" onclick="goToPage('game_select')">Keluar</button>`,
+    `<div style="font-family:var(--font-title);font-size:22px;color:#fff;background:var(--night);padding:8px 18px;border-radius:20px;">P1: WASD | P2: Panah</div>`
+  );
+
+  function moveP(pi, dx, dy) {
+    if (over || activeQ) return;
+    p[pi].x = Math.max(0, Math.min(5, p[pi].x + dx));
+    p[pi].y = Math.max(0, Math.min(4, p[pi].y + dy));
+    AUDIO.play("drag");
+    if (p[pi].x === starPos.x && p[pi].y === starPos.y) {
+      activePi = pi; activeQ = qs[qi % qs.length]; qi++;
+      AUDIO.play("star");
+    }
+    renderBoard();
+  }
+
+  function renderBoard() {
+    if (over) return;
+    let grid = "";
+    for (let y = 0; y < 5; y++) {
+      for (let x = 0; x < 6; x++) {
+        const isStar = x === starPos.x && y === starPos.y;
+        const hasP0 = x === p[0].x && y === p[0].y;
+        const hasP1 = x === p[1].x && y === p[1].y;
+        grid += `<div style="background:rgba(255,255,255,0.85);border:3px solid #7CC8F8;border-radius:18px;display:flex;align-items:center;justify-content:center;font-family:var(--font-title);font-size:28px;">
+          ${isStar ? '⭐' : ''}${hasP0 ? '<span style="color:#1B6CA8;">P1</span>' : ''}${hasP1 ? '<span style="color:#5C3DC4;">P2</span>' : ''}
+        </div>`;
+      }
+    }
+    const qBox = activeQ ? `
+      <div style="position:absolute;inset:0;background:rgba(16,25,54,0.7);display:flex;align-items:center;justify-content:center;z-index:30;">
+        <div class="panel" style="max-width:740px;width:90%;text-align:center;">
+          <div style="font-family:var(--font-title);font-size:26px;color:${p[activePi].dark};margin-bottom:8px;">Giliran ${p[activePi].name}!</div>
+          <div style="font-family:var(--font-title);font-size:30px;margin-bottom:18px;">${activeQ.q}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            ${activeQ.opts.map((opt, oi) => `<button class="btn btn-blue" data-ans="${oi}">${opt}</button>`).join("")}
+          </div>
+        </div>
+      </div>` : "";
+
+    screenContent.innerHTML = `
+      <div style="position:absolute;top:96px;left:50%;transform:translateX(-50%);background:#FFC93C;border:4px solid #D99B00;border-radius:24px;padding:4px 22px;font-family:var(--font-title);font-size:26px;">Waktu: ${timeLeft}s</div>
+      <div style="position:absolute;top:160px;left:40px;width:300px;" class="panel">
+        <div style="font-family:var(--font-title);font-size:26px;color:#1B6CA8;">P1 • ${p[0].name}</div>
+        <div style="font-family:var(--font-title);font-size:36px;margin:8px 0;">${p[0].score} Poin</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+          <div></div><button class="btn btn-blue btn-sm" id="p1u">W</button><div></div>
+          <button class="btn btn-blue btn-sm" id="p1l">A</button><button class="btn btn-blue btn-sm" id="p1d">S</button><button class="btn btn-blue btn-sm" id="p1r">D</button>
+        </div>
+      </div>
+      <div style="position:absolute;top:155px;left:380px;width:840px;height:620px;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(5,1fr);gap:10px;">
+        ${grid}
+      </div>
+      <div style="position:absolute;top:160px;right:40px;width:300px;" class="panel panel-purple">
+        <div style="font-family:var(--font-title);font-size:26px;color:#5C3DC4;">P2 • ${p[1].name}</div>
+        <div style="font-family:var(--font-title);font-size:36px;margin:8px 0;">${p[1].score} Poin</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+          <div></div><button class="btn btn-purple btn-sm" id="p2u">↑</button><div></div>
+          <button class="btn btn-purple btn-sm" id="p2l">←</button><button class="btn btn-purple btn-sm" id="p2d">↓</button><button class="btn btn-purple btn-sm" id="p2r">→</button>
+        </div>
+      </div>
+      ${qBox}
+    `;
+    document.getElementById("p1u").onclick = () => moveP(0,0,-1);
+    document.getElementById("p1d").onclick = () => moveP(0,0,1);
+    document.getElementById("p1l").onclick = () => moveP(0,-1,0);
+    document.getElementById("p1r").onclick = () => moveP(0,1,0);
+    document.getElementById("p2u").onclick = () => moveP(1,0,-1);
+    document.getElementById("p2d").onclick = () => moveP(1,0,1);
+    document.getElementById("p2l").onclick = () => moveP(1,-1,0);
+    document.getElementById("p2r").onclick = () => moveP(1,1,0);
+    screenContent.querySelectorAll("[data-ans]").forEach(btn => {
+      btn.onclick = () => {
+        const oi = parseInt(btn.getAttribute("data-ans"), 10);
+        if (oi === activeQ.ans) {
+          p[activePi].score += 15; AUDIO.play("correct");
+          starPos = { x: Math.floor(Math.random()*6), y: Math.floor(Math.random()*5) };
+        } else {
+          AUDIO.play("wrong");
+          p[activePi].x = activePi===0 ? 0 : 5;
+        }
+        activeQ = null; activePi = -1; renderBoard();
+      };
+    });
+  }
+
+  const onKey = (e) => {
+    if (e.key==="w"||e.key==="W") moveP(0,0,-1);
+    if (e.key==="s"||e.key==="S") moveP(0,0,1);
+    if (e.key==="a"||e.key==="A") moveP(0,-1,0);
+    if (e.key==="d"||e.key==="D") moveP(0,1,0);
+    if (e.key==="ArrowUp") moveP(1,0,-1);
+    if (e.key==="ArrowDown") moveP(1,0,1);
+    if (e.key==="ArrowLeft") moveP(1,-1,0);
+    if (e.key==="ArrowRight") moveP(1,1,0);
+  };
+  window.addEventListener("keydown", onKey);
+  const timer = setInterval(() => {
+    timeLeft--;
+    if (timeLeft <= 0) {
+      over = true; clearInterval(timer);
+      const w = p[0].score > p[1].score ? p[0].name : (p[1].score > p[0].score ? p[1].name : "Seri!");
+      finishGame("g4", Math.max(p[0].score, p[1].score), 3, `Pemenang: ${w} (${p[0].score} vs ${p[1].score})`);
+    } else renderBoard();
+  }, 1000);
+  renderBoard();
+  activeCleanup = () => { over = true; clearInterval(timer); window.removeEventListener("keydown", onKey); };
+}
+
+
+// ============================================================================
+// TAHAP 11: ASESMEN (12 SOAL), HASIL, PEMBAHASAN
+// ============================================================================
+function renderAsesmenIntro() {
+  STATE.mood = "asesmen";
+  AUDIO.startBGM("asesmen");
+  setChrome(true, "Uji Bintang • Asesmen Mandiri", true,
+    `<button class="btn btn-cream btn-sm" onclick="goToPage('menu')">Menu</button>`,
+    `<button class="btn btn-green btn-sm pulse" id="btn-start-as">Mulai Asesmen</button>`
+  );
+
+  screenContent.innerHTML = `
+    <div class="page-title-banner">Uji Bintang Rukun Iman</div>
+    <div class="panel" style="position:absolute;top:210px;left:50%;transform:translateX(-50%);width:760px;display:flex;flex-direction:column;gap:20px;padding:36px 44px;">
+      <div style="font-size:24px;font-weight:700;text-align:center;">Isi nama dan kelasmu dulu sebelum mengerjakan 12 soal, ya!</div>
+      <div>
+        <label style="font-family:var(--font-title);font-size:24px;display:block;margin-bottom:8px;">Nama Lengkap</label>
+        <input class="input-field" id="inp-nama" placeholder="Contoh: Aisyah" value="${STATE.studentName}">
+      </div>
+      <div>
+        <label style="font-family:var(--font-title);font-size:24px;display:block;margin-bottom:8px;">Kelas</label>
+        <input class="input-field" id="inp-kelas" placeholder="Contoh: 1A" value="${STATE.studentClass}">
+      </div>
+    </div>
+  `;
+  document.getElementById("btn-start-as").onclick = () => {
+    const nm = document.getElementById("inp-nama").value.trim();
+    const kl = document.getElementById("inp-kelas").value.trim() || "1A";
+    if (!nm) { showToast("Isi namamu dulu, ya!"); return; }
+    STATE.studentName = nm; STATE.studentClass = kl; saveState();
+    STATE.asesmenIdx = 0; goToPage("asesmen");
+  };
+  window.sceneDrawFn = (ctx, t) => { drawOwlCharacter(ctx, 190, 670, 1.0, "senang", "luma", t); };
+  activeCleanup = () => { window.sceneDrawFn = null; };
+}
+
+function renderAsesmen() {
+  const idx = STATE.asesmenIdx;
+  const q = MPI_DATA.asesmen[idx];
+  STATE.mood = q.konteks === "Saintifik" ? "sejuk" : (q.konteks === "Sosial Budaya" ? "senja" : "asesmen");
+
+  const ans = STATE.asesmenAns[q.no];
+  let navDots = `<div style="display:flex;gap:6px;flex-wrap:wrap;max-width:680px;">`;
+  for (let i = 0; i < 12; i++) {
+    const done = STATE.asesmenAns[i+1] !== undefined;
+    navDots += `<button class="btn btn-sm ${i===idx?'':(done?'btn-green':'btn-cream')}" style="min-height:42px;padding:4px 12px;font-size:18px;" onclick="STATE.asesmenIdx=${i};renderAsesmen();">${i+1}</button>`;
+  }
+  navDots += `</div>`;
+
+  setChrome(true, `Asesmen • Soal ${idx+1}/12`, true,
+    `<button class="btn btn-cream btn-sm" id="as-prev" ${idx===0?'disabled style="opacity:.4"':''}>Sebelumnya</button>${navDots}`,
+    idx < 11
+      ? `<button class="btn btn-blue btn-sm" id="as-next">Selanjutnya</button>`
+      : `<button class="btn btn-green btn-sm pulse" id="as-submit">Kumpulkan</button>`
+  );
+
+  let tblHtml = "";
+  if (q.tabel) {
+    tblHtml = `<table class="data-table"><tr>${q.tabel.head.map(h=>`<th>${h}</th>`).join("")}</tr>` +
+      q.tabel.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("") + `</table>`;
+  }
+
+  let bodyHtml = "";
+  if (q.jenis === "pg") {
+    bodyHtml = q.opts.map((opt, oi) => `
+      <button class="opt-btn ${ans===oi?'selected':''}" data-pg="${oi}">
+        <span class="opt-badge">${String.fromCharCode(65+oi)}</span><span>${opt}</span>
+      </button>
+    `).join("");
+  } else if (q.jenis === "pgk") {
+    const cur = Array.isArray(ans) ? ans : [];
+    bodyHtml = `<div style="font-family:var(--font-title);font-size:20px;color:var(--purple-dark);margin-bottom:4px;">Pilih 2 jawaban yang tepat:</div>` +
+      q.opts.map((opt, oi) => `
+      <button class="opt-btn ${cur.includes(oi)?'selected':''}" data-pgk="${oi}">
+        <span class="opt-badge">${cur.includes(oi)?'✓':' '}</span><span>${opt}</span>
+      </button>
+    `).join("");
+  } else if (q.jenis === "bs") {
+    const cur = Array.isArray(ans) ? ans : [null, null, null];
+    bodyHtml = q.items.map((txt, ii) => `
+      <div class="bs-row">
+        <div class="bs-text">${txt}</div>
+        <div class="bs-btns">
+          <button class="bs-btn ${cur[ii]===true?'active-b':''}" data-bs="${ii}" data-val="true">Benar</button>
+          <button class="bs-btn ${cur[ii]===false?'active-s':''}" data-bs="${ii}" data-val="false">Salah</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  screenContent.innerHTML = `
+    <div style="position:absolute;top:96px;left:360px;right:48px;bottom:104px;" class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span style="background:var(--purple);color:#fff;font-family:var(--font-title);font-size:20px;padding:4px 16px;border-radius:16px;">${q.konteks}</span>
+        <span style="font-family:var(--font-title);font-size:20px;color:var(--blue-dark);">${q.jenis==='pg'?'Pilihan Ganda':q.jenis==='pgk'?'Pilihan Ganda Kompleks':'Benar / Salah'}</span>
+      </div>
+      <div style="font-size:25px;font-weight:700;line-height:1.35;margin-bottom:14px;">${q.tanya}</div>
+      ${tblHtml}
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:12px;">${bodyHtml}</div>
+    </div>
+  `;
+
+  screenContent.querySelectorAll("[data-pg]").forEach(btn => {
+    btn.onclick = () => { STATE.asesmenAns[q.no] = parseInt(btn.getAttribute("data-pg"),10); AUDIO.play("click"); renderAsesmen(); };
+  });
+  screenContent.querySelectorAll("[data-pgk]").forEach(btn => {
+    btn.onclick = () => {
+      const oi = parseInt(btn.getAttribute("data-pgk"),10);
+      let cur = Array.isArray(STATE.asesmenAns[q.no]) ? [...STATE.asesmenAns[q.no]] : [];
+      if (cur.includes(oi)) cur = cur.filter(x => x !== oi);
+      else if (cur.length < 2) cur.push(oi);
+      else { cur.shift(); cur.push(oi); }
+      STATE.asesmenAns[q.no] = cur; AUDIO.play("click"); renderAsesmen();
+    };
+  });
+  screenContent.querySelectorAll("[data-bs]").forEach(btn => {
+    btn.onclick = () => {
+      const ii = parseInt(btn.getAttribute("data-bs"),10);
+      const val = btn.getAttribute("data-val") === "true";
+      let cur = Array.isArray(STATE.asesmenAns[q.no]) ? [...STATE.asesmenAns[q.no]] : [null,null,null];
+      cur[ii] = val;
+      STATE.asesmenAns[q.no] = cur; AUDIO.play("click"); renderAsesmen();
+    };
+  });
+
+  const prev = document.getElementById("as-prev");
+  if (prev && idx > 0) prev.onclick = () => { STATE.asesmenIdx--; AUDIO.play("page"); renderAsesmen(); };
+  const next = document.getElementById("as-next");
+  if (next) next.onclick = () => { STATE.asesmenIdx++; AUDIO.play("page"); renderAsesmen(); };
+  const sub = document.getElementById("as-submit");
+  if (sub) sub.onclick = () => {
+    showModal("Kumpulkan Jawaban?", "Yakin ingin mengumpulkan semua jawaban asesmen?", [
+      { label: "Periksa Lagi", cls: "btn-blue" },
+      { label: "Ya, Kumpulkan", cls: "btn-green", onClick: calculateScore }
+    ]);
+  };
+  window.sceneDrawFn = (ctx, t) => { drawOwlCharacter(ctx, 180, 620, 1.05, "berpikir", "luma", t); };
+  activeCleanup = () => { window.sceneDrawFn = null; };
+}
+
+function calculateScore() {
+  let pts = 0;
+  MPI_DATA.asesmen.forEach(q => {
+    const a = STATE.asesmenAns[q.no];
+    if (q.jenis === "pg") {
+      if (a === q.ans) pts += 1;
+    } else if (q.jenis === "pgk") {
+      if (Array.isArray(a) && a.length === 2 && q.ans.every(x => a.includes(x))) pts += 1;
+    } else if (q.jenis === "bs") {
+      if (Array.isArray(a)) {
+        for (let i = 0; i < 3; i++) if (a[i] === q.ans[i]) pts += 1/3;
+      }
+    }
+  });
+  STATE.asesmenScore = Math.round((pts / 12) * 100);
+  STATE.asesmenSubmitted = true;
+  STATE.badges.asesmen = true;
+  saveState();
+  AUDIO.play("win");
+  goToPage("hasil");
+}
+
+function getPredikat(score) {
+  if (score >= 85) return { label: "Penjaga Bintang Utama", msg: "MasyaAllah, luar biasa! Kamu berhasil menyalakan seluruh Enam Bintang Iman dengan gemilang!" };
+  if (score >= 70) return { label: "Penjelajah Awan Hebat", msg: "Hebat sekali! Kamu sudah mengenal Rukun Iman dengan baik. Teruslah belajar dan berbuat baik!" };
+  return { label: "Sahabat Bintang Semangat", msg: "Semangat terus, ya! Jangan menyerah, yuk ulangi petualangan di Pulau Awan agar makin paham!" };
+}
+
+function renderHasil() {
+  STATE.mood = "cover";
+  const pr = getPredikat(STATE.asesmenScore);
+  setChrome(true, "Hasil Asesmen", true,
+    `<button class="btn btn-cream btn-sm" onclick="goToPage('menu')">Menu</button>`,
+    `<button class="btn btn-blue btn-sm" onclick="STATE.pembahasanIdx=0;goToPage('pembahasan')">Lihat Pembahasan</button>
+     <button class="btn btn-green btn-sm pulse" onclick="goToPage('sertifikat')">Lihat Sertifikat</button>`
+  );
+  screenContent.innerHTML = `
+    <div class="page-title-banner">Nilai Akhir Kamu</div>
+    <div class="panel" style="position:absolute;top:200px;left:50%;transform:translateX(-50%);width:760px;text-align:center;padding:38px;">
+      <div style="font-family:var(--font-title);font-size:112px;color:#D99B00;line-height:1;">${STATE.asesmenScore}</div>
+      <div style="font-family:var(--font-title);font-size:36px;color:var(--blue-dark);margin:12px 0;">${pr.label}</div>
+      <div style="font-size:25px;font-weight:700;line-height:1.4;color:var(--text-dark);">${pr.msg}</div>
+    </div>
+  `;
+  spawnBurst(800, 320, "confetti", 60);
+  window.sceneDrawFn = (ctx, t) => { drawOwlCharacter(ctx, 200, 660, 1.05, "menang", "luma", t); };
+  activeCleanup = () => { window.sceneDrawFn = null; };
+}
+
+function renderPembahasan() {
+  STATE.mood = "asesmen";
+  const idx = STATE.pembahasanIdx;
+  const q = MPI_DATA.asesmen[idx];
+  setChrome(true, `Pembahasan • Soal ${idx+1}/12`, true,
+    `<button class="btn btn-cream btn-sm" onclick="if(STATE.pembahasanIdx>0){STATE.pembahasanIdx--;renderPembahasan();}">Sebelumnya</button>`,
+    idx < 11
+      ? `<button class="btn btn-blue btn-sm" onclick="STATE.pembahasanIdx++;renderPembahasan();">Selanjutnya</button>`
+      : `<button class="btn btn-green btn-sm" onclick="goToPage('sertifikat')">Ke Sertifikat</button>`
+  );
+
+  let kunciTxt = q.jenis === "pg" ? q.opts[q.ans] :
+                 q.jenis === "pgk" ? q.ans.map(i=>q.opts[i]).join(" & ") :
+                 q.ans.map(v=>v?"Benar":"Salah").join(" - ");
+
+  screenContent.innerHTML = `
+    <div class="page-title-banner">Pembahasan Soal ${idx+1}</div>
+    <div class="panel" style="position:absolute;top:195px;left:180px;right:180px;padding:32px 40px;">
+      <div style="font-size:26px;font-weight:700;line-height:1.4;margin-bottom:18px;">${q.tanya}</div>
+      <div style="background:#D4EFDF;border:4px solid #27AE60;border-radius:22px;padding:14px 22px;font-size:24px;font-weight:700;margin-bottom:14px;">
+        <strong>Kunci Benar:</strong> ${kunciTxt}
+      </div>
+      <div style="background:#FFF9EC;border:4px solid #FFC93C;border-radius:22px;padding:14px 22px;font-size:24px;font-weight:700;">
+        <strong>Penjelasan:</strong> ${q.bahas}
+      </div>
+    </div>
+  `;
+  window.sceneDrawFn = null;
+}
+
+// ============================================================================
+// TAHAP 12: SERTIFIKAT BINTANG IMAN (CANVAS DOWNLOAD PNG & CETAK)
+// ============================================================================
+function renderSertifikat() {
+  STATE.mood = "cover";
+  AUDIO.play("cert");
+  const pr = getPredikat(STATE.asesmenScore);
+  const tgl = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+
+  setChrome(true, "Sertifikat Bintang Iman", true,
+    `<button class="btn btn-cream btn-sm" onclick="goToPage('menu')">Menu</button>`,
+    `<button class="btn btn-blue btn-sm" id="btn-print-cert">Cetak</button>
+     <button class="btn btn-green btn-sm pulse" id="btn-dl-cert">Simpan Gambar (PNG)</button>`
+  );
+
+  screenContent.innerHTML = `
+    <div style="position:absolute;top:98px;left:50%;transform:translateX(-50%);text-align:center;">
+      <canvas id="cert-canvas" width="1120" height="640" style="width:1050px;height:600px;border-radius:24px;box-shadow:0 18px 40px rgba(0,0,0,0.3);"></canvas>
+      <div style="font-size:19px;font-weight:700;color:#1D2B53;margin-top:8px;">Jika tidak terunduh, ambil tangkapan layar.</div>
+    </div>
+  `;
+
+  const cc = document.getElementById("cert-canvas");
+  const ctx = cc.getContext("2d");
+  // Background krem awan
+  ctx.fillStyle = "#FFF9EC"; ctx.fillRect(0, 0, 1120, 640);
+  // Bingkai emas & biru
+  ctx.strokeStyle = "#FFC93C"; ctx.lineWidth = 18; ctx.strokeRect(22, 22, 1076, 596);
+  ctx.strokeStyle = "#2D9CDB"; ctx.lineWidth = 6; ctx.strokeRect(44, 44, 1032, 552);
+  // Bintang sudut
+  for (let i = 0; i < 6; i++) {
+    drawStarPath(ctx, i<3 ? 90+i*46 : 930+(i-3)*46, 90, 5, 18, 8);
+    ctx.fillStyle = "#FFC93C"; ctx.fill();
+  }
+  // Pita judul
+  ctx.fillStyle = "#2D9CDB";
+  ctx.beginPath(); ctx.roundRect(220, 74, 680, 78, 30); ctx.fill();
+  ctx.font = "700 40px Fredoka, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#FFFFFF";
+  ctx.fillText("SERTIFIKAT BINTANG IMAN", 560, 126);
+
+  ctx.font = "700 24px Nunito, sans-serif"; ctx.fillStyle = "#4B5563";
+  ctx.fillText("Diberikan dengan bangga kepada:", 560, 200);
+
+  ctx.font = "700 54px Fredoka, sans-serif"; ctx.fillStyle = "#1D2B53";
+  ctx.fillText(STATE.studentName || "Sahabat Bintang", 560, 270);
+
+  ctx.font = "700 28px Nunito, sans-serif"; ctx.fillStyle = "#2D9CDB";
+  ctx.fillText(`Kelas ${STATE.studentClass} • SD Muhammadiyah GKB`, 560, 320);
+
+  // Medali nilai
+  ctx.fillStyle = "#FFC93C"; ctx.strokeStyle = "#D99B00"; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(560, 415, 58, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.font = "700 44px Fredoka, sans-serif"; ctx.fillStyle = "#1D2B53";
+  ctx.fillText(STATE.asesmenScore, 560, 430);
+
+  ctx.font = "700 32px Fredoka, sans-serif"; ctx.fillStyle = "#5C3DC4";
+  ctx.fillText(pr.label, 560, 514);
+  ctx.font = "700 20px Nunito, sans-serif"; ctx.fillStyle = "#4B5563";
+  ctx.fillText(`Petualangan Enam Bintang Rukun Iman • ${tgl}`, 560, 558);
+
+  drawOwlCharacter(ctx, 975, 490, 0.72, "menang", "luma", 0);
+
+  document.getElementById("btn-dl-cert").onclick = () => {
+    try {
+      const a = document.createElement("a");
+      a.download = `Sertifikat-Bintang-Iman-${(STATE.studentName||'Murid').replace(/\s+/g,'-')}.png`;
+      a.href = cc.toDataURL("image/png");
+      a.click();
+    } catch (e) { showToast("Jika tidak terunduh, ambil tangkapan layar."); }
+  };
+  document.getElementById("btn-print-cert").onclick = () => window.print();
+  window.sceneDrawFn = null;
+}
+
+// ============================================================================
+// PUTARAN UTAMA ANIMASI (60 FPS)
+// ============================================================================
+let lastTs = performance.now();
+function mainLoop(ts) {
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  STATE.time += dt;
+
+  drawBackground(bgCtx, STATE.mood, STATE.time);
+  if (window.sceneDrawFn) {
+    sceneCtx.clearRect(0, 0, 1600, 900);
+    window.sceneDrawFn(sceneCtx, STATE.time);
+  }
+  updateAndDrawFX(fxCtx, dt);
+  requestAnimationFrame(mainLoop);
+}
+
+renderCover();
+requestAnimationFrame(mainLoop);
+</script>
+</body>
+</html>
